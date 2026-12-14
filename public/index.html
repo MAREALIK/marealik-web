@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAREALIK Systems · Software a la medida de tu empresa</title>
+<meta name="description" content="Construimos el software de tu empresa: personal, unidades, inventario, gastos, cobranza y avance, todo en tu celular. Te armamos una muestra con tus datos en 72 horas.">
+<meta name="theme-color" content="#0A1F44">
+<meta property="og:title" content="MAREALIK Systems · Software a la medida de tu empresa">
+<meta property="og:description" content="Ve todo lo que pasa en tu empresa desde tu celular, aunque no estés.">
+<meta property="og:image" content="img/poster-169.jpg">
+<link rel="icon" type="image/png" href="img/icono.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --marino:#0A1F44; --abismo:#071733; --turquesa:#00D1C1; --cielo:#6EC1FF;
+  --niebla:#C7D6EC; --papel:#F3F6FA; --tinta:#0A1F44; --tinta-2:#43546F;
+  --codigo:#00756C; --linea:#D9E2EE; --blanco:#FFFFFF;
+  --display:"Space Grotesk",system-ui,sans-serif; --texto:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --ancho:1160px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;font-family:var(--texto);color:var(--tinta);background:var(--papel);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+img,video{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--turquesa);outline-offset:3px;border-radius:6px}
+.envoltura{max-width:var(--ancho);margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;letter-spacing:-0.02em}
+h2{font-size:clamp(30px,4vw,46px);font-weight:700;max-width:18ch}
+h3{font-size:20px;font-weight:600;letter-spacing:-0.01em}
+p{margin:0}
+.lead{font-size:19px;color:var(--tinta-2);max-width:60ch}
+
+/* Botones */
+.boton{display:inline-flex;align-items:center;gap:10px;font-family:var(--display);font-weight:600;font-size:17px;text-decoration:none;padding:15px 24px;border-radius:12px;border:2px solid transparent;cursor:pointer;min-height:52px}
+.boton-principal{background:var(--turquesa);color:var(--marino)}
+.boton-principal:hover{background:#2BE0D2}
+.boton-linea{border-color:rgba(199,214,236,.45);color:var(--blanco)}
+.boton-linea:hover{border-color:var(--niebla)}
+.boton-oscuro{background:var(--marino);color:var(--blanco)}
+.boton-oscuro:hover{background:#13306A}
+
+/* Barra superior */
+.barra{position:sticky;top:0;z-index:20;background:rgba(10,31,68,.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid rgba(110,193,255,.14)}
+.barra .envoltura{display:flex;align-items:center;justify-content:space-between;height:68px;gap:24px}
+.barra img{height:34px;width:auto}
+.barra nav{display:flex;gap:28px;align-items:center}
+.barra nav a{color:var(--niebla);text-decoration:none;font-size:15px}
+.barra nav a:hover{color:var(--blanco)}
+.barra .boton{padding:10px 18px;min-height:44px;font-size:15px}
+@media (max-width:860px){.barra nav a:not(.boton){display:none}}
+
+/* Portada */
+.portada{background:radial-gradient(1200px 600px at 85% 10%,#123170 0%,transparent 60%),linear-gradient(180deg,var(--marino),var(--abismo));color:var(--blanco);padding:80px 0 96px;overflow:hidden}
+.portada .envoltura{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:56px;align-items:center}
+.pregunta{font-family:var(--mono);font-size:18px;color:var(--turquesa);min-height:1.6em;margin-bottom:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pregunta .cursor{display:inline-block;width:.6em;height:1.1em;background:var(--turquesa);vertical-align:-0.18em;margin-left:2px;animation:parpadeo 1s steps(1) infinite}
+@keyframes parpadeo{50%{opacity:0}}
+.portada h1{font-size:clamp(40px,5.6vw,72px);font-weight:700;letter-spacing:-0.035em;max-width:13ch}
+.portada .lead{color:var(--niebla);margin-top:22px;font-size:20px}
+.acciones{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.marco-video{position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(110,193,255,.25);box-shadow:0 40px 80px -30px rgba(0,0,0,.6);background:#081a3b}
+.marco-video video{width:100%;height:auto}
+.sonido{position:absolute;right:14px;bottom:14px;background:rgba(7,23,51,.78);color:var(--blanco);border:1px solid rgba(199,214,236,.35);border-radius:999px;font:500 14px var(--texto);padding:9px 14px;cursor:pointer;min-height:40px}
+.v916{display:none}
+@media (max-width:900px){
+  .portada{padding:48px 0 64px}
+  .portada .envoltura{grid-template-columns:1fr;gap:40px}
+  .v169{display:none}.v916{display:block}
+  .marco-video.vertical{max-width:380px;margin:0 auto}
+}
+.nota-datos{font-size:13px;color:var(--niebla);opacity:.75;margin-top:10px;text-align:right}
+
+/* Secciones */
+section{padding:104px 0}
+@media (max-width:700px){section{padding:72px 0}}
+.encabezado{display:grid;gap:18px;margin-bottom:52px}
+
+/* Antes y después */
+.contraste{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--linea);border-radius:20px;overflow:hidden;background:var(--blanco)}
+.contraste>div{padding:36px}
+.contraste .hoy{background:#EEF2F7}
+.contraste h3{margin-bottom:18px}
+.contraste ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.contraste li{padding-left:28px;position:relative;color:var(--tinta-2)}
+.contraste .hoy li::before{content:"";position:absolute;left:4px;top:.62em;width:10px;height:2px;background:#9AA8BE}
+.contraste .con li{color:var(--tinta)}
+.contraste .con li::before{content:"";position:absolute;left:2px;top:.35em;width:12px;height:7px;border-left:2.5px solid var(--codigo);border-bottom:2.5px solid var(--codigo);transform:rotate(-45deg)}
+@media (max-width:760px){.contraste{grid-template-columns:1fr}.contraste>div{padding:28px}}
+
+/* Módulos: preguntas del dueño */
+.grupo{margin-top:8px}
+.grupo + .grupo{margin-top:56px}
+.grupo h3{font-size:15px;font-family:var(--texto);font-weight:600;color:var(--tinta-2);letter-spacing:0;margin-bottom:8px}
+.preguntas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--linea)}
+.preguntas article{padding:26px 28px 28px 0;border-bottom:1px solid var(--linea)}
+.preguntas article:nth-child(odd){padding-right:40px;border-right:1px solid var(--linea)}
+.preguntas article:nth-child(even){padding-left:40px}
+.preguntas .q{font-family:var(--display);font-size:23px;font-weight:600;letter-spacing:-0.015em;margin-bottom:8px}
+.preguntas .q::before{content:"~> ";font-family:var(--mono);font-size:16px;color:var(--codigo);font-weight:500}
+.preguntas p{color:var(--tinta-2)}
+@media (max-width:760px){.preguntas{grid-template-columns:1fr}.preguntas article,.preguntas article:nth-child(odd),.preguntas article:nth-child(even){padding:22px 0;border-right:0}}
+
+/* IA */
+.ia{background:var(--marino);color:var(--blanco)}
+.ia .envoltura{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+.ia .lead{color:var(--niebla)}
+.ia ul{margin:28px 0 0;padding:0;list-style:none;display:grid;gap:12px;color:var(--niebla)}
+.ia li strong{color:var(--blanco);font-weight:600}
+.chat{background:#0E2754;border:1px solid rgba(110,193,255,.2);border-radius:22px;padding:22px;display:grid;gap:14px}
+.chat .burbuja{max-width:85%;padding:13px 16px;border-radius:16px;font-size:16px;line-height:1.5}
+.chat .duenio{justify-self:end;background:var(--turquesa);color:var(--marino);border-bottom-right-radius:4px;font-weight:500}
+.chat .app{justify-self:start;background:#163467;color:var(--blanco);border-bottom-left-radius:4px}
+.chat .cifra{font-family:var(--display);font-size:30px;font-weight:700;display:block;margin-bottom:2px}
+.barras{display:grid;gap:7px;margin-top:12px}
+.barras div{display:grid;grid-template-columns:86px 1fr 48px;align-items:center;gap:10px;font-size:13px;color:var(--niebla)}
+.barras span.b{height:8px;border-radius:4px;background:var(--cielo)}
+.barras span.b.top{background:var(--turquesa)}
+.chat .nota{font-size:12px;color:var(--niebla);opacity:.7;text-align:center}
+@media (max-width:900px){.ia .envoltura{grid-template-columns:1fr;gap:44px}}
+
+/* Reforma */
+.reforma{background:var(--blanco);border-top:1px solid var(--linea);border-bottom:1px solid var(--linea);padding:72px 0}
+.reforma .envoltura{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:40px;align-items:center}
+.reforma .anio{font-family:var(--display);font-size:96px;font-weight:700;letter-spacing:-0.05em;line-height:.9;color:var(--marino)}
+.reforma h2{font-size:30px;max-width:none}
+.reforma p{color:var(--tinta-2);margin-top:10px;max-width:62ch}
+.reforma small{display:block;margin-top:10px;font-size:13px;color:#6A7891}
+@media (max-width:860px){.reforma .envoltura{grid-template-columns:1fr;gap:20px}.reforma .anio{font-size:72px}}
+
+/* Giros */
+.giros{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start}
+.lista-giros{display:grid;gap:4px}
+.lista-giros button{all:unset;cursor:pointer;padding:13px 16px;border-radius:10px;font-weight:500;color:var(--tinta-2);min-height:22px}
+.lista-giros button:hover{background:#E6ECF4;color:var(--tinta)}
+.lista-giros button[aria-selected="true"]{background:var(--marino);color:var(--blanco)}
+.lista-giros button:focus-visible{outline:3px solid var(--turquesa);outline-offset:2px}
+.ficha{background:var(--blanco);border:1px solid var(--linea);border-radius:20px;padding:40px}
+.ficha h3{font-size:30px;margin-bottom:14px}
+.ficha .dolor{font-size:19px;color:var(--tinta-2);max-width:52ch}
+.ficha dl{display:grid;grid-template-columns:180px 1fr;gap:16px 24px;margin:30px 0 0;padding-top:26px;border-top:1px solid var(--linea)}
+.ficha dt{font-weight:600}
+.ficha dd{margin:0;color:var(--tinta-2)}
+@media (max-width:860px){.giros{grid-template-columns:1fr}.lista-giros{grid-template-columns:repeat(2,1fr)}.ficha{padding:28px}.ficha dl{grid-template-columns:1fr;gap:4px}.ficha dd{margin-bottom:12px}}
+
+/* Calculadora */
+.calc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;background:var(--blanco);border:1px solid var(--linea);border-radius:22px;overflow:hidden}
+.calc form{padding:40px;display:grid;gap:22px}
+.campo label{display:block;font-weight:600;margin-bottom:6px}
+.campo .ayuda{display:block;font-size:14px;color:var(--tinta-2);margin-bottom:8px}
+.campo input{width:100%;font:500 18px var(--texto);padding:13px 14px;border:1.5px solid #C5D1E0;border-radius:10px;background:var(--papel);color:var(--tinta);min-height:50px}
+.campo input:focus{outline:none;border-color:var(--codigo);box-shadow:0 0 0 3px rgba(0,209,193,.25)}
+.resultado{background:var(--marino);color:var(--blanco);padding:40px;display:flex;flex-direction:column;gap:20px}
+.resultado .total{font-family:var(--display);font-size:clamp(44px,5vw,62px);font-weight:700;letter-spacing:-0.03em;line-height:1}
+.resultado .anual{color:var(--niebla)}
+.desglose{display:grid;gap:10px;border-top:1px solid rgba(199,214,236,.2);padding-top:18px}
+.desglose div{display:flex;justify-content:space-between;gap:16px;color:var(--niebla);font-size:15px}
+.desglose b{color:var(--blanco);font-weight:600;white-space:nowrap}
+.supuestos{font-size:13px;color:var(--niebla);opacity:.85;margin-top:auto}
+@media (max-width:900px){.calc{grid-template-columns:1fr}.calc form,.resultado{padding:28px}}
+
+/* Proceso */
+.pasos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;counter-reset:paso}
+.pasos li{padding:28px 28px 0 0;border-top:3px solid var(--linea);counter-increment:paso;position:relative}
+.pasos li:first-child{border-top-color:var(--turquesa)}
+.pasos li::before{content:counter(paso);font-family:var(--display);font-size:15px;font-weight:600;color:var(--codigo);display:block;margin-bottom:12px}
+.pasos h3{margin-bottom:10px}
+.pasos p{color:var(--tinta-2);font-size:16px}
+.pasos .tiempo{display:inline-block;margin-top:14px;font-size:14px;font-weight:600;color:var(--tinta)}
+@media (max-width:900px){.pasos{grid-template-columns:1fr 1fr;row-gap:36px}}
+@media (max-width:560px){.pasos{grid-template-columns:1fr}}
+
+/* Preguntas frecuentes */
+.faq{max-width:820px}
+.faq details{border-bottom:1px solid var(--linea);padding:6px 0}
+.faq summary{cursor:pointer;list-style:none;font-family:var(--display);font-size:20px;font-weight:600;padding:18px 40px 18px 0;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:14px;font-size:28px;font-weight:500;color:var(--codigo);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--tinta-2);padding:0 40px 22px 0;max-width:68ch}
+
+/* Cierre */
+.cierre{background:linear-gradient(180deg,var(--marino),var(--abismo));color:var(--blanco);text-align:left}
+.cierre h2{font-size:clamp(34px,4.6vw,56px);max-width:16ch}
+.cierre .lead{color:var(--niebla);margin-top:20px}
+.pie{background:var(--abismo);color:var(--niebla);padding:36px 0;font-size:14px;border-top:1px solid rgba(110,193,255,.12)}
+.pie .envoltura{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
+.pie img{height:28px;width:auto}
+.pie a{color:var(--niebla)}
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <div class="envoltura">
+    <a href="#inicio" aria-label="MAREALIK Systems, inicio"><img src="img/logo-oscuro.svg" alt="MAREALIK Systems" width="190" height="34"></a>
+    <nav aria-label="Principal">
+      <a href="#que-resuelve">Qué resuelve</a>
+      <a href="#giros">Giros</a>
+      <a href="#calculadora">Calculadora</a>
+      <a href="#como-trabajamos">Cómo trabajamos</a>
+      <a class="boton boton-principal js-whatsapp" href="#contacto">Pide tu muestra</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="portada" aria-labelledby="titulo">
+    <div class="envoltura">
+      <div>
+        <p class="pregunta" aria-hidden="true"><span id="escribe">~&gt; ¿Quién llegó hoy?</span><span class="cursor"></span></p>
+        <h1 id="titulo">Tu empresa, en un software hecho solo para ella.</h1>
+        <p class="lead">Construimos la app con la que ves desde tu celular a tu personal, tus unidades, tu inventario, tu dinero y el avance de tu empresa. Te armamos una muestra con tus propios datos en 72 horas.</p>
+        <div class="acciones">
+          <a class="boton boton-principal js-whatsapp" href="#contacto">Pide tu muestra gratis</a>
+          <a class="boton boton-linea" href="#calculadora">Calcula cuánto pierdes</a>
+        </div>
+      </div>
+      <div>
+        <div class="marco-video v169">
+          <video id="video169" autoplay muted loop playsinline preload="metadata" poster="img/poster-169.jpg" aria-label="Video: cómo se construye el software de una empresa">
+            <source src="video/marealik-169.mp4" type="video/mp4">
+          </video>
+          <button class="sonido" type="button" data-video="video169">Activar sonido</button>
+        </div>
+        <div class="marco-video vertical v916">
+          <video id="video916" autoplay muted loop playsinline preload="metadata" poster="img/poster-916.jpg" aria-label="Video: cómo se construye el software de una empresa">
+            <source src="video/marealik-916.mp4" type="video/mp4">
+          </video>
+          <button class="sonido" type="button" data-video="video916">Activar sonido</button>
+        </div>
+        <p class="nota-datos">Las cifras del video son datos de ejemplo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-contraste">
+    <div class="envoltura">
+      <div class="encabezado">
+        <h2 id="t-contraste">Excel sirve para analizar. No para operar una empresa.</h2>
+        <p class="lead">La mayoría de las empresas en México siguen operando con hojas de cálculo, libretas y grupos de WhatsApp. La información llega tarde, incompleta o nunca.</p>
+      </div>
+      <div class="contraste">
+        <div class="hoy">
+          <h3>Cómo se trabaja hoy</h3>
+          <ul>
+            <li>El reporte de la semana se arma a mano el viernes.</li>
+            <li>Preguntas por WhatsApp quién llegó y dónde está cada unidad.</li>
+            <li>El inventario no cuadra y nadie sabe por qué.</li>
+            <li>Las órdenes de compra y los vales se hacen en Word.</li>
+            <li>Te enteras de los problemas cuando ya costaron dinero.</li>
+          </ul>
+        </div>
+        <div class="con">
+          <h3>Con tu propio software</h3>
+          <ul>
+            <li>Cada quien captura en el momento, desde su celular, con foto y ubicación.</li>
+            <li>Tú ves todo en una pantalla, aunque no estés.</li>
+            <li>Lo que está en rojo te llega como notificación.</li>
+            <li>Los documentos se generan solos, con folio y firma.</li>
+            <li>Le preguntas a la app lo que quieras saber de tu empresa.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="que-resuelve" aria-labelledby="t-modulos" style="padding-top:0">
+    <div class="envoltura">
+      <div class="encabezado">
+        <h2 id="t-modulos">Las preguntas que tu software te responde</h2>
+        <p class="lead">Cada sistema se arma con los módulos que tu empresa necesita. Empiezas con dos o tres y agregas los demás cuando quieras.</p>
+      </div>
+
+      <div class="grupo">
+        <h3>Operación</h3>
+        <div class="preguntas">
+          <article><p class="q">¿Quién llegó hoy?</p><p>Entrada y salida desde el celular con foto, hora y ubicación. Faltas, retardos y horas extra listos para nómina.</p></article>
+          <article><p class="q">¿Dónde está la unidad 14 y cuánto me ha costado?</p><p>Ubicación en el mapa, viajes, cargas de diesel con foto del ticket, reparaciones y costo total de cada unidad.</p></article>
+          <article><p class="q">¿Cuánto tengo en bodega?</p><p>Entradas, salidas, préstamos de equipo con foto y alertas cuando algo baja de su mínimo.</p></article>
+          <article><p class="q">¿Se abrió la sucursal como debía?</p><p>Checklists de apertura, cierre y calidad con foto obligatoria en cada punto.</p></article>
+          <article><p class="q">¿Quién está haciendo qué?</p><p>Tareas con responsable, fecha y evidencia. Lo atrasado aparece en rojo.</p></article>
+          <article><p class="q">¿Cómo van todas mis empresas?</p><p>Si tienes varios negocios, los ves en la misma app y cambias entre ellos con un toque.</p></article>
+        </div>
+      </div>
+
+      <div class="grupo">
+        <h3>Dinero y crecimiento</h3>
+        <div class="preguntas">
+          <article><p class="q">¿En qué se va mi dinero?</p><p>Gastos por área contra presupuesto. La foto del ticket llena el gasto sola.</p></article>
+          <article><p class="q">¿Quién me debe?</p><p>Facturas por cobrar con su antigüedad y recordatorios automáticos por WhatsApp hasta que pagan.</p></article>
+          <article><p class="q">¿Sigo haciendo documentos a mano?</p><p>Órdenes de compra, cotizaciones, contratos y reportes en PDF con tu logo, folio y firma, enviados por WhatsApp.</p></article>
+          <article><p class="q">¿A cuántos clientes les contesté a tiempo?</p><p>Todos los prospectos en un solo embudo, con respuesta automática en segundos y seguimiento hasta la venta.</p></article>
+          <article><p class="q">¿Mi empresa va como lo planeé?</p><p>Metas del mes con su avance real contra el proyectado. Cada logro con evidencia sube la gráfica.</p></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="ia" aria-labelledby="t-ia">
+    <div class="envoltura">
+      <div>
+        <h2 id="t-ia">Tu empresa te contesta</h2>
+        <p class="lead" style="margin-top:20px">Cada software trae su propio asistente de inteligencia artificial. Conoce solo los datos de tu empresa y respeta lo que cada persona puede ver.</p>
+        <ul>
+          <li><strong>Pregúntale por chat</strong> cualquier cosa de tu negocio y te responde en dos líneas, con la cifra y de dónde salió.</li>
+          <li><strong>Cada mañana</strong> te manda un resumen con lo importante del día.</li>
+          <li><strong>Lee fotos</strong> de tickets y facturas y llena los datos por ti.</li>
+          <li><strong>Te avisa</strong> cuando algo se sale de lo normal y te dice por qué.</li>
+        </ul>
+      </div>
+      <div class="chat" role="img" aria-label="Ejemplo de conversación con el asistente: el dueño pregunta cuánto lleva gastado en mantenimiento y la app responde 184,300 pesos.">
+        <div class="burbuja duenio">¿Cuánto llevamos gastado en mantenimiento este año?</div>
+        <div class="burbuja app">
+          <span class="cifra">$184,300</span>
+          22% más que el año pasado. La unidad 14 es casi la mitad.
+          <div class="barras" aria-hidden="true">
+            <div>Unidad 14<span class="b top" style="width:100%"></span>$73,700</div>
+            <div>Unidad 07<span class="b" style="width:52%"></span>$38,200</div>
+            <div>Unidad 21<span class="b" style="width:41%"></span>$30,100</div>
+          </div>
+        </div>
+        <div class="burbuja duenio">¿Conviene cambiar la 14?</div>
+        <div class="burbuja app">Con lo que lleva este año, sí conviene cotizar una unidad nueva. Te armo la comparación.</div>
+        <p class="nota">Datos de ejemplo</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="reforma" aria-labelledby="t-reforma">
+    <div class="envoltura">
+      <p class="anio" aria-hidden="true">2027</p>
+      <div>
+        <h2 id="t-reforma">El registro de jornada pasa a ser electrónico</h2>
+        <p>La reforma laboral que reduce la jornada a 40 horas contempla que las empresas registren por medios electrónicos la entrada y salida de cada trabajador a partir de 2027. Nuestro módulo de asistencia te deja listo desde ahora y se ajusta cuando la autoridad publique las reglas.</p>
+        <small>No sustituye la asesoría de tu contador o abogado laboral.</small>
+      </div>
+      <a class="boton boton-oscuro js-whatsapp" href="#contacto">Quiero mi asistencia digital</a>
+    </div>
+  </section>
+
+  <section id="giros" aria-labelledby="t-giros">
+    <div class="envoltura">
+      <div class="encabezado">
+        <h2 id="t-giros">Hecho para cómo trabaja tu giro</h2>
+        <p class="lead">Los módulos son los mismos; lo que cambia es cómo se acomodan a tu operación. Elige tu giro.</p>
+      </div>
+      <div class="giros">
+        <div class="lista-giros" role="tablist" aria-label="Giros">
+          <button role="tab" aria-selected="true" aria-controls="ficha" data-giro="0">Transporte y fletes</button>
+          <button role="tab" aria-selected="false" aria-controls="ficha" data-giro="1">Distribuidoras</button>
+          <button role="tab" aria-selected="false" aria-controls="ficha" data-giro="2">Restaurantes</button>
+          <button role="tab" aria-selected="false" aria-controls="ficha" data-giro="3">Rentadoras</button>
+          <button role="tab" aria-selected="false" aria-controls="ficha" data-giro="4">Servicios y técnicos</button>
+          <button role="tab" aria-selected="false" aria-controls="ficha" data-giro="5">Talleres</button>
+          <button role="tab" aria-selected="false" aria-controls="ficha" data-giro="6">Clínicas y consultorios</button>
+          <button role="tab" aria-selected="false" aria-controls="ficha" data-giro="7">Gimnasios y estudios</button>
+          <button role="tab" aria-selected="false" aria-controls="ficha" data-giro="8">Escuelas</button>
+          <button role="tab" aria-selected="false" aria-controls="ficha" data-giro="9">Seguridad y limpieza</button>
+        </div>
+        <article class="ficha" id="ficha" role="tabpanel" aria-live="polite">
+          <h3 id="ficha-titulo">Transporte y fletes</h3>
+          <p class="dolor" id="ficha-dolor">Unidades paradas en el taller y diesel que no cuadra.</p>
+          <dl>
+            <dt>Lo que ves</dt><dd id="ficha-ves">Mapa de tus unidades, estado de cada una, costo por kilómetro y reparaciones.</dd>
+            <dt>Lo que capturan</dt><dd id="ficha-capturan">Choferes: salida, cargas de diesel con foto del ticket y del odómetro, evidencia de entrega.</dd>
+            <dt>Te avisa cuando</dt><dd id="ficha-avisa">Una unidad sale de su ruta, el rendimiento de diesel baja o un servicio se vence.</dd>
+            <dt>Pregúntale</dt><dd id="ficha-pregunta">"¿Qué unidad me está costando más por kilómetro?"</dd>
+          </dl>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="calculadora" aria-labelledby="t-calc" style="padding-top:0">
+    <div class="envoltura">
+      <div class="encabezado">
+        <h2 id="t-calc">¿Cuánto se te escapa al mes?</h2>
+        <p class="lead">Pon tus números. Usamos supuestos conservadores y te los mostramos; la cifra real sale en el diagnóstico.</p>
+      </div>
+      <div class="calc">
+        <form id="calc" novalidate>
+          <div class="campo">
+            <label for="c-empleados">Empleados</label>
+            <span class="ayuda">Personas que checan entrada y salida.</span>
+            <input id="c-empleados" type="number" inputmode="numeric" min="0" value="30">
+          </div>
+          <div class="campo">
+            <label for="c-diesel">Gasto mensual en combustible (MXN)</label>
+            <span class="ayuda">Si no tienes unidades, deja 0.</span>
+            <input id="c-diesel" type="number" inputmode="numeric" min="0" value="120000">
+          </div>
+          <div class="campo">
+            <label for="c-inventario">Valor de tu inventario o equipo (MXN)</label>
+            <span class="ayuda">Mercancía, insumos, herramientas o equipo en renta.</span>
+            <input id="c-inventario" type="number" inputmode="numeric" min="0" value="500000">
+          </div>
+          <div class="campo">
+            <label for="c-horas">Horas a la semana armando reportes y revisando Excel</label>
+            <span class="ayuda">Tuyas y de tu equipo administrativo.</span>
+            <input id="c-horas" type="number" inputmode="numeric" min="0" value="10">
+          </div>
+        </form>
+        <div class="resultado" aria-live="polite">
+          <p>Lo que podrías estar perdiendo</p>
+          <p class="total"><span id="r-total">$0</span><span style="font-size:.4em;font-weight:500"> al mes</span></p>
+          <p class="anual" id="r-anual">$0 al año</p>
+          <div class="desglose">
+            <div>Combustible fuera de control<b id="r-diesel">$0</b></div>
+            <div>Merma y faltantes de inventario<b id="r-inv">$0</b></div>
+            <div>Horas de reportes a mano<b id="r-horas">$0</b></div>
+            <div>Horas extra y faltas mal registradas<b id="r-asis">$0</b></div>
+          </div>
+          <a class="boton boton-principal js-whatsapp" href="#contacto">Quiero ver mi caso</a>
+          <p class="supuestos">Supuestos: 4% del combustible por cargas y rendimiento sin control; 1% mensual del inventario en merma y faltantes; 70% de las horas de reportes a $150 la hora; 1 hora a la semana por empleado mal registrada a $60 la hora, de la que se recupera la mitad. Es una estimación, no una promesa.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="como-trabajamos" aria-labelledby="t-proceso" style="background:var(--blanco);border-top:1px solid var(--linea)">
+    <div class="envoltura">
+      <div class="encabezado">
+        <h2 id="t-proceso">De tu Excel a tu propia app</h2>
+        <p class="lead">Sin instalar nada y sin cambiar cómo trabaja tu gente de un día para otro.</p>
+      </div>
+      <ol class="pasos">
+        <li><h3>Diagnóstico</h3><p>Platicamos 30 minutos de cómo trabaja tu empresa hoy y qué te gustaría ver en tu celular.</p><span class="tiempo">30 minutos, sin costo</span></li>
+        <li><h3>Muestra con tus datos</h3><p>Con tu Excel o tus formatos te armamos una versión de prueba con tu logo y tu información.</p><span class="tiempo">72 horas</span></li>
+        <li><h3>Piloto</h3><p>La usa tu equipo en un área: una sucursal, una bodega o cinco unidades. Ajustamos lo que haga falta.</p><span class="tiempo">2 a 4 semanas</span></li>
+        <li><h3>Tu sistema completo</h3><p>Lo extendemos a toda la empresa. Seguimos contigo con soporte, respaldos y cambios cada mes.</p><span class="tiempo">Soporte continuo</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-faq">
+    <div class="envoltura">
+      <div class="encabezado"><h2 id="t-faq">Preguntas frecuentes</h2></div>
+      <div class="faq">
+        <details><summary>¿Cuánto cuesta?</summary><p>Depende de los módulos que necesites. Se paga una vez la construcción y una mensualidad que incluye hosting, respaldos, soporte y cambios. Después del diagnóstico te mandamos una propuesta de una página con el precio cerrado.</p></details>
+        <details><summary>¿Hay que instalar algo?</summary><p>No. La app se abre desde el navegador y se agrega a la pantalla de inicio del celular como cualquier app. Funciona en Android, iPhone y computadora.</p></details>
+        <details><summary>¿Funciona donde no hay señal?</summary><p>Sí. Lo que se captura sin internet se guarda en el celular y se sube solo cuando vuelve la señal.</p></details>
+        <details><summary>¿Mis datos son míos?</summary><p>Sí. El sistema y sus cuentas quedan a nombre de tu empresa. Cada persona ve solo lo que le toca según su rol.</p></details>
+        <details><summary>Ya uso Excel, ¿pierdo lo que tengo?</summary><p>No. Tomamos tu Excel como punto de partida y cargamos tu información al sistema.</p></details>
+        <details><summary>¿Y si mi gente no sabe usar apps?</summary><p>Las pantallas de captura son de pocos botones, como WhatsApp. En el piloto las probamos con tu equipo antes de extenderlas.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cierre" id="contacto" aria-labelledby="t-cierre">
+    <div class="envoltura">
+      <h2 id="t-cierre">Tu empresa merece su propio software.</h2>
+      <p class="lead">Escríbenos y en 72 horas te enseñamos una muestra con los datos de tu empresa.</p>
+      <div class="acciones">
+        <a class="boton boton-principal js-whatsapp" href="#contacto">Escríbenos por WhatsApp</a>
+        <a class="boton boton-linea js-correo" href="#contacto">Mándanos un correo</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="envoltura">
+    <img src="img/logo-oscuro.svg" alt="MAREALIK Systems" width="160" height="28">
+    <p>Software a la medida para empresas en todo México · <a href="aviso-de-privacidad.html">Aviso de privacidad</a></p>
+    <p>© <span id="anio"></span> MAREALIK Systems</p>
+  </div>
+</footer>
+
+<script>
+/* ===== Datos de contacto: cámbialos aquí ===== */
+const WHATSAPP = "";            // Ej. "5212221234567" (52 + 1 + 10 dígitos). Vacío = usa el correo.
+const CORREO = "marealiksystems@gmail.com";
+const MENSAJE = "Hola, vi la página de MAREALIK Systems y quiero una muestra del software para mi empresa.";
+
+const enlaceWA = WHATSAPP ? "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(MENSAJE) : null;
+const enlaceCorreo = "mailto:" + CORREO + "?subject=" + encodeURIComponent("Quiero una muestra de software") + "&body=" + encodeURIComponent(MENSAJE);
+document.querySelectorAll(".js-whatsapp").forEach(a => { a.href = enlaceWA || enlaceCorreo; if (enlaceWA) { a.target = "_blank"; a.rel = "noopener"; } });
+document.querySelectorAll(".js-correo").forEach(a => { a.href = enlaceCorreo; });
+document.getElementById("anio").textContent = new Date().getFullYear();
+
+/* ===== Pregunta que se escribe sola ===== */
+const preguntas = ["¿Quién llegó hoy?", "¿Dónde está la unidad 14?", "¿En qué se va mi dinero?", "¿Quién me debe?", "¿Vamos como lo planeé?", "¿Cuánto tengo en bodega?"];
+const escribe = document.getElementById("escribe");
+const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!quieto) {
+  let i = 0, j = 0, borrando = false;
+  const paso = () => {
+    const t = preguntas[i];
+    escribe.textContent = "~> " + t.slice(0, j);
+    if (!borrando && j < t.length) { j++; setTimeout(paso, 55); }
+    else if (!borrando) { borrando = true; setTimeout(paso, 1800); }
+    else if (j > 0) { j--; setTimeout(paso, 22); }
+    else { borrando = false; i = (i + 1) % preguntas.length; setTimeout(paso, 300); }
+  };
+  j = preguntas[0].length; borrando = true; setTimeout(paso, 2200);
+}
+
+/* ===== Video: solo carga el que se ve; botón de sonido ===== */
+const esCelular = window.matchMedia("(max-width: 900px)").matches;
+const oculto = document.getElementById(esCelular ? "video169" : "video916");
+oculto.removeAttribute("autoplay"); oculto.preload = "none"; oculto.pause();
+if (quieto) { document.querySelectorAll("video").forEach(v => { v.removeAttribute("autoplay"); v.pause(); v.controls = true; }); }
+document.querySelectorAll(".sonido").forEach(b => b.addEventListener("click", () => {
+  const v = document.getElementById(b.dataset.video);
+  v.muted = !v.muted; if (!v.muted) { v.currentTime = 0; v.play(); }
+  b.textContent = v.muted ? "Activar sonido" : "Silenciar";
+}));
+
+/* ===== Giros ===== */
+const giros = [
+  ["Transporte y fletes","Unidades paradas en el taller y diesel que no cuadra.","Mapa de tus unidades, estado de cada una, costo por kilómetro y reparaciones.","Choferes: salida, cargas de diesel con foto del ticket y del odómetro, evidencia de entrega.","Una unidad sale de su ruta, el rendimiento de diesel baja o un servicio se vence.","\"¿Qué unidad me está costando más por kilómetro?\""],
+  ["Distribuidoras","Pedidos incompletos, merma y cobranza atrasada.","Pedidos del día, surtido, rutas de entrega, inventario y cuentas por cobrar.","Almacén: entradas y salidas. Repartidores: entrega con foto y firma.","Un producto baja de su mínimo, un pedido sale incompleto o un cliente se atrasa en pagar.","\"¿Qué clientes compraron menos este mes?\""],
+  ["Restaurantes","Merma de insumos y cortes de caja que no cuadran.","Ventas y corte de caja por sucursal, consumo de insumos y checklists de apertura.","Gerentes: apertura y cierre con foto, inventario de insumos, corte con foto del efectivo.","Una sucursal no abrió a tiempo, la merma sube o el corte tiene diferencia.","\"¿Qué sucursal tuvo más merma esta semana?\""],
+  ["Rentadoras","Equipo que regresa dañado o tarde y nadie lo cobra.","Calendario de rentas, equipo disponible, contratos y pagos pendientes.","Entrega y regreso con fotos del equipo, contrato firmado en el celular.","Una renta se vence, el equipo regresa con un daño nuevo o falta un pago.","\"¿Qué equipo me deja más dinero al mes?\""],
+  ["Servicios y técnicos","No poder probar que la visita se hizo ni cómo quedó.","Agenda y ruta de cada técnico, visitas hechas y pendientes, satisfacción del cliente.","Técnicos: llegada con ubicación, foto antes y después, firma del cliente.","Un técnico no llega a su cita o un cliente califica mal el servicio.","\"¿Cuántas visitas hizo cada técnico esta semana?\""],
+  ["Talleres","Clientes que llaman todo el día para saber si su carro está listo.","Órdenes de servicio por estado, refacciones, cotizaciones y cobros.","Mecánicos: avance con fotos. Recepción: entrada del vehículo y cotización.","Una orden se atrasa o falta una refacción. El cliente recibe avisos automáticos.","\"¿Qué órdenes llevan más de 3 días?\""],
+  ["Clínicas y consultorios","Citas perdidas y pagos pendientes.","Agenda del día, confirmaciones, pacientes por atender y cobros.","Recepción: citas y pagos. Los pacientes confirman por WhatsApp.","Una cita no se confirma o queda un hueco en la agenda.","\"¿Cuántas citas se cancelaron este mes?\""],
+  ["Gimnasios y estudios","Membresías vencidas que nadie renueva.","Socios activos, asistencia a clases, renovaciones y cobros.","Socios: reserva de clases y acceso con QR.","Un socio deja de venir o su membresía está por vencer.","\"¿Quiénes dejaron de venir este mes?\""],
+  ["Escuelas","Colegiaturas atrasadas y avisos a padres que no llegan.","Pagos por alumno, asistencia, avisos enviados y leídos.","Maestros: asistencia. Padres: pagos y avisos desde su celular.","Una colegiatura se atrasa o un alumno acumula faltas.","\"¿Qué familias deben más de un mes?\""],
+  ["Seguridad y limpieza","No saber si tu personal está en su sitio.","Personal por sitio, rondines completos, incidencias y faltas.","Guardias y personal: entrada por ubicación, rondines con QR, reportes con foto.","Alguien no llega a su sitio o un rondín queda incompleto.","\"¿Qué sitio tuvo más faltas esta quincena?\""]
+];
+const botones = document.querySelectorAll(".lista-giros button");
+const pon = (n) => {
+  const g = giros[n];
+  ["titulo","dolor","ves","capturan","avisa","pregunta"].forEach((k, x) => document.getElementById("ficha-" + k).textContent = g[x]);
+  botones.forEach(b => b.setAttribute("aria-selected", b.dataset.giro == n ? "true" : "false"));
+};
+botones.forEach(b => b.addEventListener("click", () => pon(+b.dataset.giro)));
+
+/* ===== Calculadora ===== */
+const fmt = n => "$" + Math.round(n).toLocaleString("es-MX");
+const val = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+const calcula = () => {
+  const diesel = val("c-diesel") * 0.04;
+  const inv = val("c-inventario") * 0.01;
+  const horas = val("c-horas") * 4.33 * 150 * 0.7;
+  const asis = val("c-empleados") * 1 * 4.33 * 60 * 0.5;
+  const total = diesel + inv + horas + asis;
+  document.getElementById("r-diesel").textContent = fmt(diesel);
+  document.getElementById("r-inv").textContent = fmt(inv);
+  document.getElementById("r-horas").textContent = fmt(horas);
+  document.getElementById("r-asis").textContent = fmt(asis);
+  document.getElementById("r-total").textContent = fmt(total);
+  document.getElementById("r-anual").textContent = fmt(total * 12) + " al año";
+};
+document.getElementById("calc").addEventListener("input", calcula);
+calcula();
+</script>
+</body>
+</html>
