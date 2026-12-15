@@ -732,15 +732,13 @@ new IntersectionObserver((es, o) => {
     .catch(() => { vApp.preload = "auto"; vApp.load(); });
 }, { rootMargin: "800px 0px" }).observe(document.getElementById("tel-app"));
 /* La pregunta activa es la más cercana a la línea de lectura */
-let pedidoCap = null;
 const revisaCap = () => {
-  pedidoCap = null;
   const linea = innerHeight * (esCelular ? 0.66 : 0.5);
   let mejor = actual, dist = Infinity;
   caps.forEach((c, k) => { const r = c.getBoundingClientRect(); const d = Math.abs((esCelular ? r.top + 80 : r.top + r.height / 2) - linea); if (d < dist) { dist = d; mejor = k; } });
   if (mejor !== actual) irA(mejor);
 };
-window.addEventListener("scroll", () => { if (!pedidoCap) pedidoCap = requestAnimationFrame(revisaCap); }, { passive: true });
+window.addEventListener("scroll", revisaCap, { passive: true });
 
 /* ===== Giros ===== */
 const giros = [
