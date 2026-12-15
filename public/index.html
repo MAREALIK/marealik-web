@@ -723,12 +723,24 @@ const irA = (n) => {
   pest.forEach((p, k) => p.classList.toggle("activo", k === n));
   if (vApp.readyState > 0) { vApp.currentTime = tramos[n][0] + 0.05; if (!quieto) vApp.play().catch(() => {}); }
 };
-vApp.addEventListener("timeupdate", () => { if (vApp.currentTime >= tramos[actual][1] - 0.08) vApp.currentTime = tramos[actual][0] + 0.05; });
+vApp.addEventListener("timeupdate", () => { const [a, b] = tramos[actual]; if (vApp.currentTime >= b - 0.08 || vApp.currentTime < a - 0.5) vApp.currentTime = a + 0.05; });
 vApp.addEventListener("loadedmetadata", () => irA(actual));
-new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { vApp.preload = "auto"; vApp.load(); o.disconnect(); } }, { rootMargin: "600px 0px" }).observe(document.getElementById("tel-app"));
-const zona = esCelular ? "-62% 0px -30% 0px" : "-45% 0px -45% 0px";
-const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) irA(+e.target.dataset.cap); }), { rootMargin: zona });
-caps.forEach(c => obs.observe(c));
+/* Se descarga completo (360 KB) para poder brincar entre partes en cualquier navegador */
+new IntersectionObserver((es, o) => {
+  if (!es[0].isIntersecting) return; o.disconnect();
+  fetch(vApp.querySelector("source").src).then(r => r.blob()).then(b => { vApp.src = URL.createObjectURL(b); })
+    .catch(() => { vApp.preload = "auto"; vApp.load(); });
+}, { rootMargin: "800px 0px" }).observe(document.getElementById("tel-app"));
+/* La pregunta activa es la más cercana a la línea de lectura */
+let pedidoCap = null;
+const revisaCap = () => {
+  pedidoCap = null;
+  const linea = innerHeight * (esCelular ? 0.66 : 0.5);
+  let mejor = actual, dist = Infinity;
+  caps.forEach((c, k) => { const r = c.getBoundingClientRect(); const d = Math.abs((esCelular ? r.top + 80 : r.top + r.height / 2) - linea); if (d < dist) { dist = d; mejor = k; } });
+  if (mejor !== actual) irA(mejor);
+};
+window.addEventListener("scroll", () => { if (!pedidoCap) pedidoCap = requestAnimationFrame(revisaCap); }, { passive: true });
 
 /* ===== Giros ===== */
 const giros = [

@@ -1,0 +1,3 @@
+/video/*
+  Accept-Ranges: bytes
+  Cache-Control: public, max-age=86400
