@@ -123,6 +123,9 @@ p{margin:0}
 .tel-v .estado .bat::after{content:"";position:absolute;inset:1.5px 4px 1.5px 1.5px;background:var(--blanco);border-radius:1px}
 .tel-v .isla{left:50%;top:22%;width:30%;height:58%;transform:translateX(-50%)}
 .tel-v .pantalla video{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}
+.capas{position:relative;width:100%;aspect-ratio:9/16;flex:0 0 auto}
+.capas video.capa{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s}
+.capas video.capa.activa{opacity:1}
 .tel-v .indicador{margin:auto auto 9px;width:34%;height:4px;border-radius:4px;background:rgba(255,255,255,.75)}
 .tel-v .lateral{left:-3px;width:3px}
 .tel-v .l1{top:18%;height:5%}.tel-v .l2{top:25%;height:9%}.tel-v .l3{top:36%;height:9%}.tel-v .l4{left:auto;right:-3px;top:28%;height:13%}
@@ -451,9 +454,13 @@ p{margin:0}
             <span class="lateral l1"></span><span class="lateral l2"></span><span class="lateral l3"></span><span class="lateral l4"></span>
             <div class="pantalla">
               <div class="estado"><span>9:41</span><span class="isla"></span><span class="bat"></span></div>
-              <video id="video-app" muted playsinline preload="none" poster="img/poster-app.jpg" aria-label="La app del dueño mostrando personal, unidades, gastos, avance, asistente y resumen del día">
-                <source src="video/app-duenio.mp4" type="video/mp4">
-              </video>
+              <div class="capas" id="capas" role="img" aria-label="La app del dueño mostrando personal, unidades, gastos, avance, asistente y resumen del día">
+                <video class="capa activa" muted playsinline preload="none" poster="img/modulos/m0.jpg" aria-hidden="true"><source src="video/modulos/m0.mp4" type="video/mp4"></video>
+                <video class="capa" muted playsinline preload="none" poster="img/modulos/m1.jpg" aria-hidden="true"><source src="video/modulos/m1.mp4" type="video/mp4"></video>
+                <video class="capa" muted playsinline preload="none" poster="img/modulos/m2.jpg" aria-hidden="true"><source src="video/modulos/m2.mp4" type="video/mp4"></video>
+                <video class="capa" muted playsinline preload="none" poster="img/modulos/m3.jpg" aria-hidden="true"><source src="video/modulos/m3.mp4" type="video/mp4"></video>
+                <video class="capa" muted playsinline preload="none" poster="img/modulos/m4.jpg" aria-hidden="true"><source src="video/modulos/m4.mp4" type="video/mp4"></video>
+              </div>
               <div class="resumen" id="resumen" aria-hidden="true">
                 <div class="app-barra"><b>~&gt;</b> Resumen <i>TE</i></div>
                 <p class="titulo-r"><span>~&gt;</span> Resumen de hoy<small>Martes, 7:00 a. m.</small></p>
@@ -728,20 +735,14 @@ cerrarVideo.addEventListener("click", cierraVideo);
 vCompleto.addEventListener("ended", cierraVideo);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && repro.classList.contains("abierto")) cierraVideo(); });
 
-/* ===== Teléfono fijo: cada pregunta muestra su parte del video ===== */
-const vApp = document.getElementById("video-app");
-// [inicio, cuadro donde se queda fijo] de cada parte del video; el 6o es la pantalla "Resumen de hoy"
-const tramos = [[0, 3.0], [4.2, 7.6], [8.6, 12.0], [13.0, 16.5], [17.2, 22.4]];
+/* ===== Teléfono fijo: cada pregunta tiene su propio video corto =====
+   Cada video se reproduce una vez y se queda en su último cuadro (la pantalla completa).
+   Si el navegador no lo reproduce, se ve su imagen final (poster). */
+const capas = [...document.querySelectorAll("#capas video")];
 const caps = document.querySelectorAll(".cap");
 const pest = document.querySelectorAll(".pestanas span");
 const resumen = document.getElementById("resumen");
-let actual = 0, vigila = null;
-const fija = () => { const t = tramos[actual]; if (!t) return; vApp.pause(); vApp.currentTime = t[1]; };
-const vigilaFin = () => {
-  cancelAnimationFrame(vigila);
-  const paso = () => { const t = tramos[actual]; if (!t || vApp.paused) return; if (vApp.currentTime >= t[1]) { fija(); return; } vigila = requestAnimationFrame(paso); };
-  vigila = requestAnimationFrame(paso);
-};
+let actual = 0, cargado = false;
 const cuenta = () => resumen.querySelectorAll("[data-cuenta]").forEach(el => {
   const fin = +el.dataset.cuenta, pesos = el.dataset.pesos, extra = el.querySelector("small") ? el.querySelector("small").outerHTML : "";
   if (quieto) return; const t0 = performance.now();
@@ -749,33 +750,35 @@ const cuenta = () => resumen.querySelectorAll("[data-cuenta]").forEach(el => {
     el.innerHTML = (pesos ? "$" + v.toLocaleString("es-MX") : v) + extra; if (k < 1) requestAnimationFrame(anima); };
   requestAnimationFrame(anima);
 });
-const irA = (n) => {
+const irA = (n, forzar) => {
+  if (n === actual && !forzar) return;
   actual = n;
   caps.forEach((c, k) => c.classList.toggle("activo", k === n));
   pest.forEach((p, k) => p.classList.toggle("activo", k === n));
-  const esResumen = n >= tramos.length;
+  const esResumen = n >= capas.length;
   if (esResumen && !resumen.classList.contains("visible")) cuenta();
   resumen.classList.toggle("visible", esResumen);
-  if (esResumen) { vApp.pause(); return; }
-  if (vApp.readyState > 0) {
-    if (quieto) { fija(); return; }
-    vApp.currentTime = tramos[n][0] + 0.05; vApp.play().then(vigilaFin).catch(() => fija());
-  }
+  capas.forEach((v, k) => {
+    const si = k === n;
+    v.classList.toggle("activa", si || (esResumen && k === capas.length - 1));
+    if (!si) { v.pause(); return; }
+    if (!cargado || quieto) return;
+    try { v.currentTime = 0; } catch (e) {}
+    const pr = v.play(); if (pr) pr.catch(() => {});
+  });
 };
-vApp.addEventListener("timeupdate", () => { const t = tramos[actual]; if (t && !vApp.paused && vApp.currentTime >= t[1]) fija(); });
-vApp.addEventListener("loadedmetadata", () => irA(actual));
-/* Se descarga completo (360 KB) para poder brincar entre partes en cualquier navegador */
+/* Carga los videos cuando la sección se acerca y arranca el que toca */
 new IntersectionObserver((es, o) => {
-  if (!es[0].isIntersecting) return; o.disconnect();
-  fetch(vApp.querySelector("source").src).then(r => r.blob()).then(b => { vApp.src = URL.createObjectURL(b); })
-    .catch(() => { vApp.preload = "auto"; vApp.load(); });
-}, { rootMargin: "800px 0px" }).observe(document.getElementById("tel-app"));
+  if (!es[0].isIntersecting) return; o.disconnect(); cargado = true;
+  capas.forEach(v => { v.preload = "auto"; v.load(); });
+  irA(actual, true);
+}, { rootMargin: "300px 0px" }).observe(document.getElementById("tel-app"));
 /* La pregunta activa es la más cercana a la línea de lectura */
 const revisaCap = () => {
   const linea = innerHeight * (esCelular ? 0.66 : 0.5);
   let mejor = actual, dist = Infinity;
   caps.forEach((c, k) => { const r = c.getBoundingClientRect(); const d = Math.abs((esCelular ? r.top + 80 : r.top + r.height / 2) - linea); if (d < dist) { dist = d; mejor = k; } });
-  if (mejor !== actual) irA(mejor);
+  irA(mejor);
 };
 window.addEventListener("scroll", revisaCap, { passive: true });
 
