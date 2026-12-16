@@ -1,0 +1,140 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { sb, WEB_URL, WEB_KEY } from "./sb.js";
+import { cargarBase, cargarCapturas, calcular } from "./datos.js";
+import Dueno from "./Dueno.jsx";
+import Chofer from "./Chofer.jsx";
+import Ico from "./Iconos.jsx";
+
+const guarda = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const lee = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+
+function Entrada({ alEntrar }) {
+  const [f, setF] = useState({ nombre: "", whatsapp: "", empresa: "" });
+  const [err, setErr] = useState({});
+  const [estado, setEstado] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const enviar = async (e) => {
+    e.preventDefault();
+    const tel = f.whatsapp.replace(/[^\d+]/g, "");
+    const er = {};
+    if (f.nombre.trim().length < 2) er.nombre = "Escribe tu nombre.";
+    if (tel.replace("+", "").length < 10) er.whatsapp = "Escribe tu WhatsApp a 10 dígitos.";
+    setErr(er); if (Object.keys(er).length) return;
+    setEnviando(true); setEstado("");
+    try {
+      // Avisa a MAREALIK que alguien entró a la demo (no detiene la entrada si falla)
+      fetch(WEB_URL + "/rest/v1/prospectos", { method: "POST", headers: { "Content-Type": "application/json", apikey: WEB_KEY, Prefer: "return=minimal" },
+        body: JSON.stringify({ nombre: f.nombre.trim(), empresa: f.empresa.trim() || "Sin empresa (demo)", whatsapp: tel, que_controlar: "Entró a la demo de Transportes del Valle.", origen: "demo" }) }).catch(() => {});
+      const { error } = await sb.auth.signInAnonymously({ options: { data: { nombre: f.nombre.trim() } } });
+      if (error) throw error;
+      guarda("demo-nombre", f.nombre.trim());
+      alEntrar();
+    } catch (e2) {
+      setEstado("No pudimos abrir la demo en este momento. Intenta de nuevo en unos minutos.");
+      setEnviando(false);
+    }
+  };
+  return (
+    <main className="entrada">
+      <form className="caja cristal" onSubmit={enviar} noValidate>
+        <img className="logo" src="/img/logo-oscuro.svg" alt="MAREALIK Systems" />
+        <p className="prompt mono" style={{ fontSize: 13 }}>demo en vivo</p>
+        <h1>Transportes del Valle</h1>
+        <p className="tenue">Una empresa de ejemplo con 50 empleados y 14 unidades. Úsala como dueño y como chofer: lo que captures en el celular del chofer aparece al instante en el panel del dueño.</p>
+        <div className="campo"><label htmlFor="e-nombre">Tu nombre</label><input id="e-nombre" autoComplete="name" value={f.nombre} onChange={e => setF({ ...f, nombre: e.target.value })} aria-invalid={!!err.nombre} />{err.nombre && <span className="error">{err.nombre}</span>}</div>
+        <div className="campo"><label htmlFor="e-wa">WhatsApp</label><input id="e-wa" type="tel" inputMode="tel" autoComplete="tel" placeholder="222 123 4567" value={f.whatsapp} onChange={e => setF({ ...f, whatsapp: e.target.value })} aria-invalid={!!err.whatsapp} />{err.whatsapp && <span className="error">{err.whatsapp}</span>}</div>
+        <div className="campo"><label htmlFor="e-emp">Tu empresa (opcional)</label><input id="e-emp" autoComplete="organization" value={f.empresa} onChange={e => setF({ ...f, empresa: e.target.value })} /></div>
+        <button className="btn lleno" type="submit" disabled={enviando}>{enviando ? "Abriendo la demo…" : "Entrar a la demo"}</button>
+        {estado && <p className="aviso-error" role="alert">{estado}</p>}
+        <p className="tenue" style={{ fontSize: 12 }}>Todos los datos son de ejemplo. Al entrar aceptas nuestro <a href="/aviso-de-privacidad.html">aviso de privacidad</a>.</p>
+      </form>
+    </main>
+  );
+}
+
+export default function App() {
+  const [sesion, setSesion] = useState(undefined);
+  const [base, setBase] = useState(null);
+  const [capturas, setCapturas] = useState([]);
+  const [error, setError] = useState("");
+  const [rol, setRol] = useState(lee("demo-rol") || "dueno");
+  const [toast, setToast] = useState(null);
+  const [nuevas, setNuevas] = useState(new Set());
+  const rolRef = useRef(rol); rolRef.current = rol;
+
+  useEffect(() => {
+    sb.auth.getSession().then(({ data }) => setSesion(data.session));
+    const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSesion(s));
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (!sesion) return;
+    let vivo = true;
+    Promise.all([cargarBase(), cargarCapturas()]).then(([b, c]) => { if (vivo) { setBase(b); setCapturas(c); } })
+      .catch(() => setError("No se pudieron cargar los datos. Recarga la página."));
+    const canal = sb.channel("capturas").on("postgres_changes", { event: "INSERT", schema: "public", table: "capturas", filter: `user_id=eq.${sesion.user.id}` },
+      (p) => agrega(p.new, false)).subscribe();
+    return () => { vivo = false; sb.removeChannel(canal); };
+  }, [sesion?.user?.id]);
+
+  const agrega = (c, propia) => {
+    setCapturas(prev => prev.some(x => x.id === c.id) ? prev : [c, ...prev]);
+    setNuevas(prev => new Set(prev).add(c.id));
+    if (propia) setToast({ t: textoCaptura(c), accion: rolRef.current === "chofer" });
+  };
+
+  useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 6000); return () => clearTimeout(id); }, [toast]);
+  const cambiaRol = (r) => { setRol(r); guarda("demo-rol", r); window.scrollTo({ top: 0 }); };
+
+  const calc = useMemo(() => base ? calcular(base, capturas) : null, [base, capturas]);
+
+  if (sesion === undefined) return <div className="carga">~&gt; conectando…</div>;
+  if (!sesion) return <Entrada alEntrar={() => {}} />;
+  if (error) return <div className="carga">{error}</div>;
+  if (!calc) return <div className="carga">~&gt; cargando Transportes del Valle…</div>;
+
+  return (
+    <div className="app">
+      <header className="barra">
+        <a className="marca" href="/" aria-label="MAREALIK Systems"><img src="/img/icono.png" alt="" width="22" height="22" /></a>
+        <span className="empresa">Transportes del Valle</span>
+        <span className="chip-demo">DEMO</span>
+        <Selector rol={rol} cambia={cambiaRol} />
+      </header>
+      {rol === "dueno"
+        ? <Dueno base={base} calc={calc} capturas={capturas} nuevas={nuevas} />
+        : <Chofer calc={calc} alCapturar={(c) => agrega(c, true)} irDueno={() => cambiaRol("dueno")} />}
+      {toast && (
+        <div className="toast" role="status">
+          <Ico n="enviar" /><span>{toast.t}</span>
+          {toast.accion && <button className="btn chico lleno" onClick={() => { setToast(null); cambiaRol("dueno"); }}>Verlo como dueño</button>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export const textoCaptura = (c) => ({
+  entrada: "Entrada registrada y enviada al dueño",
+  salida: "Salida registrada y enviada al dueño",
+  inicio_viaje: "Viaje iniciado: la unidad 14 ya aparece en el mapa",
+  fin_viaje: "Entrega registrada y enviada al dueño",
+  ticket: "Ticket de diesel enviado al dueño"
+})[c.tipo];
+
+function Selector({ rol, cambia }) {
+  const ref = useRef(null);
+  const [pista, setPista] = useState({ left: 4, width: 0 });
+  useEffect(() => {
+    const b = ref.current?.querySelector(`[data-r="${rol}"]`);
+    if (b) setPista({ left: b.offsetLeft, width: b.offsetWidth });
+  }, [rol]);
+  return (
+    <div className="rol" ref={ref} role="group" aria-label="Ver como">
+      <span className="pista" style={pista} />
+      <button data-r="dueno" aria-pressed={rol === "dueno"} onClick={() => cambia("dueno")}><Ico n="dueno" className="ico" style={{ width: 16, height: 16 }} />Dueño</button>
+      <button data-r="chofer" aria-pressed={rol === "chofer"} onClick={() => cambia("chofer")}><Ico n="chofer" className="ico" style={{ width: 16, height: 16 }} />Chofer</button>
+    </div>
+  );
+}
