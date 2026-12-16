@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { sb, WEB_URL, WEB_KEY } from "./sb.js";
-import { cargarBase, cargarCapturas, cargarOficina, calcular, pesos } from "./datos.js";
+import { cargarBase, cargarCapturas, cargarOficina, cargarCobranza, calcularCobranza, calcular, pesos } from "./datos.js";
+import Recorrido from "./Recorrido.jsx";
 import Dueno from "./Dueno.jsx";
 import Chofer from "./Chofer.jsx";
 import Oficina from "./Oficina.jsx";
@@ -18,6 +19,9 @@ const esEquipo = (() => {
     return localStorage.getItem("demo-equipo") === "1";
   } catch (e) { return false; }
 })();
+
+// Celular que llega desde el QR: /demo/?unir=CODIGO
+const codigoUnir = (() => { try { return new URLSearchParams(location.search).get("unir"); } catch (e) { return null; } })();
 
 function Entrada({ alEntrar }) {
   const [f, setF] = useState({ nombre: esEquipo ? "Equipo MAREALIK" : "", whatsapp: "", empresa: "" });
@@ -38,7 +42,7 @@ function Entrada({ alEntrar }) {
         body: JSON.stringify({ nombre: f.nombre.trim(), empresa: f.empresa.trim() || "Sin empresa (demo)", whatsapp: tel, que_controlar: "Entró a la demo de Transportes del Valle.", origen: "demo" }) }).catch(() => {});
       const { error } = await sb.auth.signInAnonymously({ options: { data: { nombre: f.nombre.trim() } } });
       if (error) throw error;
-      guarda("demo-nombre", f.nombre.trim());
+      guarda("demo-nombre", f.nombre.trim()); guarda("demo-wa", tel); guarda("demo-empresa", f.empresa.trim());
       alEntrar();
     } catch (e2) {
       setEstado("No pudimos abrir la demo en este momento. Intenta de nuevo en unos minutos.");
@@ -75,8 +79,23 @@ export default function App() {
   const [nuevas, setNuevas] = useState(new Set());
   const rolRef = useRef(rol); rolRef.current = rol;
 
+  const [enlace, setEnlace] = useState(codigoUnir ? "uniendo" : "");
+  const [tour, setTour] = useState(false);
+  const [cobBruto, setCobBruto] = useState(null);
+
   useEffect(() => {
-    sb.auth.getSession().then(({ data }) => setSesion(data.session));
+    (async () => {
+      let { data } = await sb.auth.getSession();
+      if (codigoUnir) {
+        // El celular entra directo como chofer, enlazado al panel de quien escaneó
+        if (!data.session) { const r = await sb.auth.signInAnonymously({ options: { data: { nombre: "Celular enlazado" } } }); data = { session: r.data?.session }; }
+        const { data: ok } = await sb.rpc("unir_grupo", { p_codigo: codigoUnir });
+        setEnlace(ok ? "ok" : "fallo");
+        if (ok) { setRol("chofer"); guarda("demo-rol", "chofer"); guarda("demo-tour", "visto"); }
+        history.replaceState(null, "", location.pathname);
+      }
+      setSesion(data.session ?? null);
+    })();
     const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSesion(s));
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -84,11 +103,12 @@ export default function App() {
   useEffect(() => {
     if (!sesion) return;
     let vivo = true;
-    Promise.all([cargarBase(), cargarCapturas(), cargarOficina()]).then(([b, c, o]) => { if (vivo) { setBase(b); setCapturas(c); setOficina(o); } })
+    Promise.all([cargarBase(), cargarCapturas(), cargarOficina(), cargarCobranza()]).then(([b, c, o, k]) => { if (vivo) { setBase(b); setCapturas(c); setOficina(o); setCobBruto(k); if (!lee("demo-tour") && !codigoUnir) setTour(true); } })
       .catch(() => setError("No se pudieron cargar los datos. Recarga la página."));
-    const canal = sb.channel("capturas").on("postgres_changes", { event: "INSERT", schema: "public", table: "capturas", filter: `user_id=eq.${sesion.user.id}` },
+    const canal = sb.channel("capturas").on("postgres_changes", { event: "INSERT", schema: "public", table: "capturas" },
       (p) => agrega(p.new, false))
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "gastos_oficina", filter: `user_id=eq.${sesion.user.id}` }, (p) => agregaGasto(p.new, false))
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "gastos_oficina" }, (p) => agregaGasto(p.new, false))
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "pagos_visita" }, (p) => agregaPago(p.new, false))
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "gastos_oficina" }, (p) => setOficina(prev => prev.filter(x => x.id !== p.old.id)))
       .subscribe();
     return () => { vivo = false; sb.removeChannel(canal); };
@@ -100,6 +120,10 @@ export default function App() {
     if (propia) setToast({ t: textoCaptura(c), accion: rolRef.current === "chofer" });
   };
 
+  const agregaPago = (pg, propio) => {
+    setCobBruto(prev => prev && !prev.pagos.some(x => x.id === pg.id) ? { ...prev, pagos: [pg, ...prev.pagos] } : prev);
+    if (propio) setToast({ t: `Pago de ${pesos(pg.monto)} registrado; el saldo ya bajó`, accion: true });
+  };
   const agregaGasto = (g, propio) => {
     setOficina(prev => prev.some(x => x.id === g.id) ? prev : [g, ...prev]);
     setNuevas(prev => new Set(prev).add(g.id));
@@ -110,11 +134,14 @@ export default function App() {
   const cambiaRol = (r) => { setRol(r); guarda("demo-rol", r); window.scrollTo({ top: 0 }); };
 
   const calc = useMemo(() => base ? calcular(base, capturas, oficina) : null, [base, capturas, oficina]);
+  const cob = useMemo(() => base && cobBruto ? calcularCobranza(cobBruto, base.hoy) : null, [base, cobBruto]);
+  const terminaTour = () => { setTour(false); guarda("demo-tour", "visto"); };
+  const verTour = () => { setRol("dueno"); guarda("demo-rol", "dueno"); try { sessionStorage.setItem("demo-sec", "inicio"); } catch (e) {} setTour(true); };
 
   if (sesion === undefined) return <div className="carga">~&gt; conectando…</div>;
   if (!sesion) return <Entrada alEntrar={() => {}} />;
   if (error) return <div className="carga">{error}</div>;
-  if (!calc) return <div className="carga">~&gt; cargando Transportes del Valle…</div>;
+  if (!calc || !cob) return <div className="carga">{enlace === "uniendo" ? "~> enlazando tu celular…" : "~> cargando Transportes del Valle…"}</div>;
 
   return (
     <div className="app">
@@ -124,9 +151,12 @@ export default function App() {
         <span className="chip-demo">{esEquipo ? "EQUIPO" : "DEMO"}</span>
         <Selector rol={rol} cambia={cambiaRol} />
       </header>
-      {rol === "dueno" && <Dueno base={base} calc={calc} capturas={capturas} nuevas={nuevas} />}
-      {rol === "oficina" && <Oficina base={base} calc={calc} alGuardar={(g) => agregaGasto(g, true)} alBorrar={(id) => setOficina(prev => prev.filter(x => x.id !== id))} />}
+      {enlace === "ok" && <div className="aviso-enlace" role="status"><span>✓ Tu celular quedó enlazado con tu panel. Registra tu entrada y mira la otra pantalla.</span><button className="borrar" onClick={() => setEnlace("")}>Cerrar</button></div>}
+      {enlace === "fallo" && <div className="aviso-enlace mal" role="alert"><span>El código ya venció. Genera otro en el panel del dueño y vuelve a escanear.</span><button className="borrar" onClick={() => setEnlace("")}>Cerrar</button></div>}
+      {rol === "dueno" && <Dueno base={base} calc={calc} cob={cob} capturas={capturas} nuevas={nuevas} verTour={verTour} />}
+      {rol === "oficina" && <Oficina base={base} calc={calc} cob={cob} alGuardar={(g) => agregaGasto(g, true)} alBorrar={(id) => setOficina(prev => prev.filter(x => x.id !== id))} alPagar={(pg) => agregaPago(pg, true)} />}
       {rol === "chofer" && <Chofer calc={calc} alCapturar={(c) => agrega(c, true)} irDueno={() => cambiaRol("dueno")} />}
+      {tour && rol === "dueno" && <Recorrido alTerminar={terminaTour} />}
       {toast && (
         <div className="toast" role="status">
           <Ico n="enviar" /><span>{toast.t}</span>

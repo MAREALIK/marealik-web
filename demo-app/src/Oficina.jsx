@@ -1,6 +1,9 @@
 import { useState } from "react";
 import Ico from "./Iconos.jsx";
 import { Pregunta } from "./Asistente.jsx";
+import Cobranza from "./Cobranza.jsx";
+import Documentos from "./Documentos.jsx";
+import { Exportar, Quiero, AppAviso, registraUso } from "./Extras.jsx";
 import { sb } from "./sb.js";
 import { pesos, fechaCorta, hoyMX } from "./datos.js";
 
@@ -9,7 +12,9 @@ const SUGERIDOS = { "Administración": ["Papelería", "Luz y agua", "Teléfonos"
 const vacio = () => ({ fecha: hoyMX(), area: "Administración", concepto: "", proveedor: "", monto: "", metodo: "Transferencia", factura: true });
 
 /* Panel de oficina: captura y consulta de gastos (lo ve el dueño al instante) */
-export default function Oficina({ base, calc, alGuardar, alBorrar }) {
+export default function Oficina({ base, calc, cob, alGuardar, alBorrar, alPagar }) {
+  const [tab, setTab] = useState(() => { try { return sessionStorage.getItem("demo-tab-of") || "gastos"; } catch (e) { return "gastos"; } });
+  const ponTab = (t) => { setTab(t); try { sessionStorage.setItem("demo-tab-of", t); } catch (e) {} };
   const [f, setF] = useState(vacio());
   const [foto, setFoto] = useState(null);
   const [leyendo, setLeyendo] = useState(false);
@@ -57,7 +62,7 @@ export default function Oficina({ base, calc, alGuardar, alBorrar }) {
       }
       const { data, error } = await sb.from("gastos_oficina").insert({ fecha: f.fecha, area: f.area, concepto: f.concepto.trim(), proveedor: f.proveedor.trim() || null, monto: +parseFloat(f.monto).toFixed(2), metodo: f.metodo, factura: f.factura, foto_path }).select().single();
       if (error) throw error;
-      alGuardar(data);
+      alGuardar(data); registraUso("capturar gastos de oficina");
       setF(vacio()); setFoto(null); setLeyo(""); setEstado("Gasto guardado. Ya aparece en el panel del dueño.");
     } catch (e2) { setEstado("No se pudo guardar. Revisa tu conexión e intenta de nuevo."); }
     setGuardando(false);
@@ -76,7 +81,13 @@ export default function Oficina({ base, calc, alGuardar, alBorrar }) {
 
   return (
     <main className="contenido oficina" style={{ maxWidth: 1180, margin: "0 auto", width: "100%" }}>
-      <div className="titulo-sec"><div><h1 className="prompt">Oficina · administración</h1><p>Sofía Méndez registra los gastos; el dueño los ve al instante en su panel.</p></div></div>
+      <div className="titulo-sec"><div><h1 className="prompt">Oficina · administración</h1><p>Sofía Méndez registra gastos, cobra y genera documentos; el dueño lo ve al instante.</p></div></div>
+      <div className="pestanas-o" role="tablist" aria-label="Oficina">
+        {[["gastos", "Gastos", "gastos"], ["cobranza", "Cobranza", "cobro"], ["documentos", "Documentos PDF", "pdf"]].map(([k, t, i]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => ponTab(k)}><Ico n={i} style={{ width: 16, height: 16 }} />{t}</button>)}
+      </div>
+      {tab === "cobranza" && <Cobranza cob={cob} alPagar={alPagar} />}
+      {tab === "documentos" && <Documentos base={base} calc={calc} cob={cob} />}
+      {tab === "gastos" && <>
       <div className="kpis">
         <div className="kpi cristal vivo"><p>Administración · 30 días</p><strong>{pesos(calc.areas["Administración"])}</strong><span className="sub">{pAdmin}% del presupuesto</span></div>
         <div className="kpi cristal"><p>Capturados hoy</p><strong>{calc.ofiHoy.length}</strong><span className="sub">{pesos(calc.ofiHoy.reduce((s, g) => s + +g.monto, 0))}</span></div>
@@ -113,7 +124,7 @@ export default function Oficina({ base, calc, alGuardar, alBorrar }) {
         </section>
       </div>
       <section className="tarjeta cristal">
-        <div className="cab"><h2>Gastos registrados</h2><span>{lista.length} movimientos</span></div>
+        <div className="cab"><h2>Gastos registrados</h2><Exportar nombre="Gastos registrados" filas={lista} columnas={[{ t: "Fecha", k: "fecha" }, { t: "Área", k: "area" }, { t: "Concepto", k: "concepto", ancho: 26 }, { t: "Proveedor", k: "proveedor", ancho: 22 }, { t: "Pago", k: "metodo" }, { t: "Factura", v: g => g.factura ? "Sí" : "No" }, { t: "Monto", v: g => +g.monto }]} /></div>
         <div className="filtros">{["Administración", ...AREAS.slice(1), "Todas"].map(a => <button key={a} aria-pressed={filtro === a} onClick={() => setFiltro(a)}>{a}</button>)}</div>
         <div className="desplaza"><table className="tabla"><thead><tr><th>Fecha</th><th>Concepto</th><th>Proveedor</th><th>Pago</th><th>Factura</th><th style={{ textAlign: "right" }}>Monto</th><th></th></tr></thead>
           <tbody>{lista.slice(0, 40).map(g => (
@@ -125,7 +136,9 @@ export default function Oficina({ base, calc, alGuardar, alBorrar }) {
               <td>{g.propio && <button className="borrar" onClick={() => borrar(g)} aria-label={`Borrar ${g.concepto}`}>Borrar</button>}</td>
             </tr>))}</tbody></table></div>
       </section>
-      <Pregunta calc={calc} base={base} contexto="oficina" rol="oficina" />
+      </>}
+      <div className="pie-seccion"><Quiero /><AppAviso /></div>
+      <Pregunta calc={calc} base={base} cob={cob} contexto="oficina" rol="oficina" />
     </main>
   );
 }

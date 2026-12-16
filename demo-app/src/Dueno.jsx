@@ -4,12 +4,13 @@ const Mapa = lazy(() => import("./Mapa.jsx"));
 import Asistente, { Pregunta } from "./Asistente.jsx";
 import { hora, pesos, num, fechaCorta, urlFoto, posicion } from "./datos.js";
 import { CHOFER } from "./sb.js";
+import { Exportar, VidaReal, Quiero, AppAviso } from "./Extras.jsx";
 
 const SECCIONES = [
   ["inicio", "Inicio"], ["personal", "Personal"], ["unidades", "Unidades"], ["gastos", "Gastos"], ["avance", "Avance"], ["asistente", "Asistente"]
 ];
 
-export default function Dueno({ base, calc, capturas, nuevas }) {
+export default function Dueno({ base, calc, cob, capturas, nuevas, verTour }) {
   const [sec, setSec] = useState(() => { try { return sessionStorage.getItem("demo-sec") || "inicio"; } catch (e) { return "inicio"; } });
   const ir = (s) => { setSec(s); try { sessionStorage.setItem("demo-sec", s); } catch (e) {} window.scrollTo({ top: 0 }); };
   const nav = SECCIONES.map(([id, t]) => (
@@ -17,15 +18,16 @@ export default function Dueno({ base, calc, capturas, nuevas }) {
   ));
   return (
     <div className="dueno">
-      <nav className="lateral" aria-label="Secciones">{nav}<p className="pie-lat">Datos de ejemplo · se reinician cada noche</p></nav>
+      <nav className="lateral" aria-label="Secciones">{nav}<div className="extra-lat"><Quiero /><AppAviso /><button className="ver-tour" onClick={verTour}>Ver el recorrido otra vez</button></div><p className="pie-lat">Datos de ejemplo · se reinician cada noche</p></nav>
       <main className="contenido" key={sec}>
-        {sec === "inicio" && <Inicio base={base} calc={calc} capturas={capturas} nuevas={nuevas} ir={ir} />}
+        {sec === "inicio" && <Inicio base={base} calc={calc} cob={cob} capturas={capturas} nuevas={nuevas} ir={ir} />}
         {sec === "personal" && <Personal base={base} calc={calc} />}
         {sec === "unidades" && <Unidades calc={calc} />}
         {sec === "gastos" && <Gastos calc={calc} base={base} />}
         {sec === "avance" && <Avance base={base} calc={calc} />}
-        {sec === "asistente" && <Asistente calc={calc} base={base} contexto="asistente" />}
-        {sec !== "asistente" && <Pregunta calc={calc} base={base} contexto={sec} />}
+        {sec === "asistente" && <Asistente calc={calc} base={base} cob={cob} contexto="asistente" />}
+        <div className="pie-seccion solo-cel"><Quiero /><AppAviso /><button className="ver-tour" onClick={verTour}>Ver el recorrido</button></div>
+        {sec !== "asistente" && <Pregunta calc={calc} base={base} cob={cob} contexto={sec} />}
       </main>
       <nav className="inferior" aria-label="Secciones">{nav}</nav>
     </div>
@@ -73,7 +75,7 @@ function Escribe({ texto }) {
   return <p dangerouslySetInnerHTML={{ __html: vis.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*\*[^*]*$/, "") }} />;
 }
 
-function Inicio({ base, calc, capturas, nuevas, ir }) {
+function Inicio({ base, calc, cob, capturas, nuevas, ir }) {
   const u14 = calc.unidades.find(u => u.id === 14);
   const pm = calc.areas["Mantenimiento"] / calc.presup["Mantenimiento"] * 100;
   const luis = calc.entrada ? `Luis Herrera registró su entrada a las **${hora(calc.entrada.creado)}** con foto y ubicación.` : `Falta que **Luis Herrera** registre su entrada.`;
@@ -89,10 +91,11 @@ function Inicio({ base, calc, capturas, nuevas, ir }) {
         <div className="kpi cristal"><p>Gasto · 30 días</p><strong>{pesos(calc.totalGastos / 1000)}<small>k</small></strong><span className="sub">combustible {Math.round(calc.areas["Combustible"] / calc.totalGastos * 100)}%</span></div>
         <div className="kpi cristal"><p>Avance del mes</p><strong>+{num(calc.sobrePlan, 0)}%</strong><span className="sub"><b>sobre lo planeado</b></span></div>
       </div>
+      <VidaReal />
       <div className="rejilla">
         <section className="tarjeta cristal"><div className="cab"><h2>Lo que capturó tu equipo hoy</h2><span>en tiempo real</span></div><Feed capturas={calc.deHoy} oficina={calc.ofiHoy} nuevas={nuevas} /></section>
         <section className="tarjeta cristal"><div className="cab"><h2>Necesita tu atención</h2></div>
-          <div>{calc.alertas.map((a, i) => <p key={i} className="alerta" style={{ "--c": a.c === "rojo" ? "var(--rojo)" : a.c === "ambar" ? "var(--ambar)" : "var(--verde)" }}>{a.t}<span>{a.d}</span></p>)}</div>
+          <div>{[...(cob.vencido ? [{ c: "ambar", t: `${pesos(cob.vencido)} vencidos por cobrar`, d: `${cob.porCliente.filter(c => c.vencido > 0).length} clientes` }] : []), ...calc.alertas].map((a, i) => <p key={i} className="alerta" style={{ "--c": a.c === "rojo" ? "var(--rojo)" : a.c === "ambar" ? "var(--ambar)" : "var(--verde)" }}>{a.t}<span>{a.d}</span></p>)}</div>
         </section>
       </div>
     </>
@@ -118,7 +121,7 @@ function Personal({ base, calc }) {
         <div className="eje"><span>{fechaCorta(base.asisDia[0]?.fecha || base.hoy)}</span><span>hoy</span></div>
       </section>
       <section className="tarjeta cristal">
-        <div className="cab"><h2>Registro de hoy</h2></div>
+        <div className="cab"><h2>Registro de hoy</h2><Exportar nombre="Asistencia de hoy" filas={filas} columnas={[{ t: "Empleado", k: "nombre", ancho: 24 }, { t: "Puesto", k: "puesto" }, { t: "Área", k: "area" }, { t: "Entrada", v: f => hora(f.entrada) }, { t: "Salida", v: f => hora(f.salida) }, { t: "Estado", v: f => f.estado === "presente" ? (f.retardo ? "Retardo" : "A tiempo") : f.estado === "falta" ? "Falta" : "Por llegar" }]} /></div>
         <div className="filtros">{areas.map(a => <button key={a} aria-pressed={filtro === a} onClick={() => setFiltro(a)}>{a}</button>)}</div>
         <div className="desplaza"><table className="tabla"><thead><tr><th>Empleado</th><th>Área</th><th>Entrada</th><th>Salida</th><th>Estado</th></tr></thead>
           <tbody>{filas.map(f => (
@@ -143,7 +146,7 @@ function Unidades({ calc }) {
       <div className="titulo-sec"><div><h1 className="prompt">¿Dónde están mis unidades?</h1><p>Ubicación en vivo, viajes, diesel y reparaciones de cada unidad.</p></div></div>
       <Suspense fallback={<div className="mapa" />}><Mapa unidades={calc.unidades} sel={sel} alElegir={setSel} /></Suspense>
       <div className="rejilla">
-        <section className="tarjeta cristal"><div className="cab"><h2>Flotilla</h2><span>{calc.enRuta} en ruta</span></div>
+        <section className="tarjeta cristal"><div className="cab"><h2>Flotilla</h2><Exportar nombre="Flotilla" filas={calc.unidades} columnas={[{ t: "Unidad", k: "nombre" }, { t: "Modelo", k: "modelo" }, { t: "Placas", k: "placas" }, { t: "Chofer", k: "chofer", ancho: 20 }, { t: "Estado", k: "estado" }, { t: "Ruta", k: "ruta", ancho: 30 }, { t: "Rendimiento km/L", v: u => u.rend ? +u.rend.toFixed(2) : "" }, { t: "Diesel 30 días", v: u => Math.round(u.diesel30) }, { t: "Reparaciones", v: u => u.repTotal }, { t: "Costo por km", v: u => u.costoKm ? +u.costoKm.toFixed(2) : "" }]} /></div>
           <div className="lista-u">{calc.unidades.map(x => { const px = posicion(x); return (
             <button key={x.id} className="unidad" aria-pressed={sel === x.id} onClick={() => setSel(x.id)}>
               <span className="num">{String(x.id).padStart(2, "0")}</span>
@@ -194,7 +197,7 @@ function Gastos({ calc, base }) {
             <div className="fila-p" key={a}><div><span>{a}</span><b>{Math.round(pct)}%</b></div><div className="barra-p"><i className={pct > 100 ? "pasado" : ""} style={{ width: `${Math.min(pct, 100)}%` }} /></div></div>); })}</div>
         </section>
       </div>
-      <section className="tarjeta cristal"><div className="cab"><h2>Últimos gastos</h2></div>
+      <section className="tarjeta cristal"><div className="cab"><h2>Últimos gastos</h2><Exportar nombre="Gastos 30 dias" filas={[...calc.oficina.map(g => ({ ...g })), ...base.gastos]} columnas={[{ t: "Fecha", k: "fecha" }, { t: "Área", k: "area" }, { t: "Concepto", k: "concepto", ancho: 26 }, { t: "Proveedor", k: "proveedor", ancho: 22 }, { t: "Monto", v: g => +g.monto }]} /></div>
         <div className="desplaza"><table className="tabla"><thead><tr><th>Fecha</th><th>Área</th><th>Concepto</th><th style={{ textAlign: "right" }}>Monto</th></tr></thead>
           <tbody>{recientes.map((g, i) => <tr key={g.id || i} className={g.nuevo ? "resalta" : ""}><td className="mono">{fechaCorta(g.fecha)}</td><td><span style={{ color: COLORES[g.area] }}>●</span> {g.area}</td><td>{g.concepto}</td><td className="mono" style={{ textAlign: "right" }}>{pesos(g.monto)}</td></tr>)}</tbody></table></div>
       </section>

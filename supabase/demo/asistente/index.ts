@@ -11,6 +11,15 @@ const hoyMX = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(ne
 
 async function resumen(sb: any, uid: string) {
   const hoy = hoyMX();
+  // El visitante puede tener su celular enlazado: se leen las capturas de todo su grupo
+  const { data: v } = await sb.from("vinculos").select("grupo").eq("user_id", uid).maybeSingle();
+  const grupo = v?.grupo || uid;
+  const { data: miembrosData } = await sb.from("vinculos").select("user_id").eq("grupo", grupo);
+  const miembros = [...new Set([uid, grupo, ...(miembrosData || []).map((m: any) => m.user_id)])];
+  const [cli, fac, pag] = await Promise.all([
+    sb.from("clientes").select("id,nombre,contacto,dias_credito"), sb.from("facturas_cobrar").select("id,cliente_id,folio,vence,concepto,monto,pagado"),
+    sb.from("pagos_visita").select("monto,factura_id").in("user_id", miembros)
+  ]);
   const hace30 = new Date(Date.now() - 30 * 864e5).toISOString();
   const [emp, uni, asis, cargas, rep, gas, pres, metas, hitos, caps, ofi] = await Promise.all([
     sb.from("empleados").select("id,nombre,puesto,area,sucursal"),
@@ -20,8 +29,8 @@ async function resumen(sb: any, uid: string) {
     sb.from("reparaciones").select("unidad_id,fecha,concepto,taller,costo"),
     sb.from("gastos").select("fecha,area,concepto,proveedor,monto").gte("fecha", hace30.slice(0, 10)),
     sb.from("presupuestos").select("*"), sb.from("metas").select("*"), sb.from("hitos").select("*"),
-    sb.from("capturas").select("tipo,creado,datos,lat,lng").eq("user_id", uid).order("creado", { ascending: false }).limit(20),
-    sb.from("gastos_oficina").select("fecha,area,concepto,proveedor,monto,metodo,factura").eq("user_id", uid).order("creado", { ascending: false }).limit(50)
+    sb.from("capturas").select("tipo,creado,datos,lat,lng").in("user_id", miembros).order("creado", { ascending: false }).limit(20),
+    sb.from("gastos_oficina").select("fecha,area,concepto,proveedor,monto,metodo,factura").in("user_id", miembros).order("creado", { ascending: false }).limit(50)
   ]);
   const nombre = Object.fromEntries((emp.data || []).map((e: any) => [e.id, e.nombre]));
   const hora = (t: string) => t ? new Date(t).toLocaleTimeString("es-MX", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }) : null;
@@ -41,7 +50,16 @@ async function resumen(sb: any, uid: string) {
   for (const g of [...(gas.data || []), ...(ofi.data || [])]) areas[g.area] = (areas[g.area] || 0) + +g.monto;
   const admin = (gas.data || []).filter((g: any) => g.area === "Administración").map((g: any) => ({ fecha: g.fecha, concepto: g.concepto, proveedor: g.proveedor, monto: +g.monto }));
   areas["Combustible"] = Object.values(porUnidad).reduce((s: number, u: any) => s + u.diesel_30_dias_mxn, 0);
+  const pagadoVisita: Record<number, number> = {};
+  for (const p of pag.data || []) pagadoVisita[p.factura_id] = (pagadoVisita[p.factura_id] || 0) + +p.monto;
+  const hoyMs = new Date(hoy + "T12:00:00").getTime();
+  const cobranza = (cli.data || []).map((c: any) => {
+    const fs = (fac.data || []).filter((f: any) => f.cliente_id === c.id).map((f: any) => ({ ...f, saldo: Math.max(0, +f.monto - +f.pagado - (pagadoVisita[f.id] || 0)), dias_vencida: Math.round((hoyMs - new Date(f.vence + "T12:00:00").getTime()) / 864e5) })).filter((f: any) => f.saldo > 0.5);
+    return { cliente: c.nombre, contacto: c.contacto, dias_credito: c.dias_credito, saldo: Math.round(fs.reduce((s: number, f: any) => s + f.saldo, 0)), vencido: Math.round(fs.filter((f: any) => f.dias_vencida > 0).reduce((s: number, f: any) => s + f.saldo, 0)), factura_mas_vieja_dias: Math.max(0, ...fs.map((f: any) => f.dias_vencida)), facturas_abiertas: fs.length };
+  }).sort((a: any, b: any) => b.vencido - a.vencido);
   return {
+    cobranza_por_cliente: cobranza,
+    cobranza_totales: { por_cobrar: cobranza.reduce((s: number, c: any) => s + c.saldo, 0), vencido: cobranza.reduce((s: number, c: any) => s + c.vencido, 0) },
     empresa: "Transportes del Valle (empresa de ejemplo), Puebla. 50 empleados, 14 unidades.", hoy,
     conteos: {
       empleados_total: (emp.data || []).length,

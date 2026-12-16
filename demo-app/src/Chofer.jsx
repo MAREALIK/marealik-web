@@ -3,6 +3,7 @@ import Ico from "./Iconos.jsx";
 import Camara from "./Camara.jsx";
 import { sb, CHOFER } from "./sb.js";
 import { hora, pesos } from "./datos.js";
+import { VidaReal, Quiero, AppAviso, registraUso } from "./Extras.jsx";
 
 const PASOS = [
   { tipo: "entrada", t: "Registrar entrada", d: "Selfie con hora y ubicación", ico: "selfie", frente: true },
@@ -35,6 +36,7 @@ export default function Chofer({ calc, alCapturar, irDueno }) {
       datos: { ...datos, chofer: CHOFER.nombre, unidad: CHOFER.unidad, aprox: !!gps?.aprox } }).select().single();
     if (error) throw error;
     setAbierto(null);
+    registraUso({ entrada: "registrar entrada con selfie", inicio_viaje: "iniciar viaje", ticket: "ticket de diesel con IA", fin_viaje: "registrar entrega", salida: "registrar salida" }[data.tipo]);
     alCapturar(data);
   };
 
@@ -57,7 +59,9 @@ export default function Chofer({ calc, alCapturar, irDueno }) {
           })}
         </div>
         {calc.deHoy.length > 0 && <button className="btn" onClick={irDueno}>Ver lo que recibió el dueño</button>}
+        {window.matchMedia("(pointer: fine)").matches && <VidaReal compacto />}
         <p className="nota-chofer">La cámara pide permiso la primera vez. Funciona mejor desde el celular.</p>
+        <div className="pie-seccion"><Quiero /><AppAviso /></div>
       </div>
       {abierto && <Camara titulo={abierto.t} frente={!!abierto.frente} esTicket={abierto.tipo === "ticket"} quien={`${CHOFER.nombre} · Unidad ${CHOFER.unidad}`}
         alEnviar={enviar} alCerrar={() => setAbierto(null)} />}

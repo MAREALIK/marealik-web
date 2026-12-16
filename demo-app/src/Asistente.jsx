@@ -6,14 +6,14 @@ import { pesos, num, hora } from "./datos.js";
 const LIMITE = 10;
 
 /* Respuestas preparadas por sección: salen de los datos reales de la demo */
-function preparadas(calc, base, contexto) {
+function preparadas(calc, base, contexto, cob) {
   const u = calc.unidades;
   const porKm = [...u].filter(x => x.costoKm).sort((a, b) => b.costoKm - a.costoKm);
   const mant = calc.areas["Mantenimiento"], pm = mant / calc.presup["Mantenimiento"] * 100;
   const rep = [...u].sort((a, b) => b.repTotal - a.repTotal).slice(0, 3);
   const tarde = calc.filas.filter(f => f.retardo), faltan = calc.filas.filter(f => f.estado === "falta");
   const u14 = u.find(x => x.id === 14);
-  const viajes = base.metas.find(m => m.id === 1), cob = base.metas.find(m => m.id === 4);
+  const viajes = base.metas.find(m => m.id === 1), metaCob = base.metas.find(m => m.id === 4);
   const orden = Object.entries(calc.areas).sort((a, b) => b[1] - a[1]);
   const pasados = orden.filter(([a, v]) => v > calc.presup[a]);
   const adminBase = base.gastos.filter(g => g.area === "Administración");
@@ -36,16 +36,17 @@ function preparadas(calc, base, contexto) {
     admin: { q: "¿Cuánto llevamos de administración?", r: `En los últimos 30 días administración suma **${pesos(calc.areas["Administración"])}**, el **${Math.round(pAdmin)}%** de su presupuesto de ${pesos(calc.presup["Administración"])}.${calc.oficina.length ? ` De eso, **${pesos(calc.oficina.filter(g => g.area === "Administración").reduce((s, g) => s + +g.monto, 0))}** lo capturó hoy la oficina.` : ""}`, f: "gastos de administración" },
     prov: { q: "¿A qué proveedor le pagamos más?", r: `En administración el proveedor con más gasto es **${provs[0][0]}** con **${pesos(provs[0][1])}** en 30 días.`, barras: provs, f: "gastos de administración por proveedor" },
     factura: { q: "¿Qué gastos no tienen factura?", r: calc.sinFactura.length ? `Hay **${calc.sinFactura.length}** ${calc.sinFactura.length === 1 ? "gasto" : "gastos"} sin factura por **${pesos(calc.sinFactura.reduce((s, g) => s + +g.monto, 0))}**: ${calc.sinFactura.slice(0, 4).map(g => `${g.concepto} (${pesos(g.monto)})`).join(", ")}. Pídeles la factura para poder deducirlos.` : "Todos los gastos que capturaste hoy tienen factura.", f: "gastos capturados por la oficina" },
-    plan: { q: "¿Cómo va el mes contra lo planeado?", r: `Vas **${num(calc.sobrePlan, 0)}% arriba** de lo planeado. Llevas **${viajes.avance} de ${viajes.meta} viajes** (el plan a hoy era ${viajes.proyectado}) y has cobrado **${pesos(cob.avance)}** de ${pesos(cob.meta)}.`, f: "metas y avance diario" },
+    plan: { q: "¿Cómo va el mes contra lo planeado?", r: `Vas **${num(calc.sobrePlan, 0)}% arriba** de lo planeado. Llevas **${viajes.avance} de ${viajes.meta} viajes** (el plan a hoy era ${viajes.proyectado}) y has cobrado **${pesos(metaCob.avance)}** de ${pesos(metaCob.meta)}.`, f: "metas y avance diario" },
     meta: { q: "¿Vamos a llegar a la meta de viajes?", r: `Al ritmo actual (**${num(ritmo, 1)} viajes por día**) cerrarías el mes con unos **${proy} viajes** contra una meta de ${viajes.meta}. ${proy >= viajes.meta ? "**Sí llegas** a la meta." : `Te faltarían unos **${viajes.meta - proy}**; conviene sumar una unidad a las rutas más largas.`}`, f: "metas y avance diario" },
+    debe: cob ? { q: "¿Quién nos debe más?", r: `Tienes **${pesos(cob.porCobrar)}** por cobrar y **${pesos(cob.vencido)}** ya vencido. Los clientes con más saldo vencido son:`, barras: cob.porCliente.filter(c => c.vencido > 0).slice(0, 3).map(c => [c.nombre.split(" ").slice(0, 2).join(" "), c.vencido]), f: "facturas por cobrar" } : null,
     hitos: { q: "¿Qué pendientes tiene el mes?", r: `${base.hitos.filter(h => !h.hecho).map(h => `**${h.nombre}**`).join(", ") || "Ningún hito"} sigue pendiente. Ya cumpliste: ${base.hitos.filter(h => h.hecho).map(h => h.nombre).join(", ")}.`, f: "hitos del mes" }
   };
   const por = {
-    inicio: ["tarde", "mant", "km", "plan", "cambiar"], personal: ["tarde", "faltas", "mes"], unidades: ["km", "cambiar", "taller", "diesel"],
+    inicio: ["tarde", "debe", "mant", "plan", "cambiar"], personal: ["tarde", "faltas", "mes"], unidades: ["km", "cambiar", "taller", "diesel"],
     gastos: ["area", "pasados", "mant", "admin"], avance: ["plan", "meta", "hitos"], asistente: ["tarde", "mant", "km", "plan", "cambiar"],
-    oficina: ["admin", "prov", "factura", "pasados"]
+    oficina: ["debe", "admin", "prov", "factura"]
   };
-  return (por[contexto] || por.inicio).map(k => P[k]);
+  return (por[contexto] || por.inicio).map(k => P[k]).filter(Boolean);
 }
 
 function Texto({ t, animar }) {
@@ -61,8 +62,8 @@ function Texto({ t, animar }) {
 
 const NOMBRE_SEC = { inicio: "Inicio", personal: "Personal", unidades: "Unidades", gastos: "Gastos", avance: "Avance", asistente: "Asistente", oficina: "Oficina" };
 
-export default function Asistente({ calc, base, contexto = "asistente", rol = "dueno", compacto = false }) {
-  const preps = preparadas(calc, base, contexto);
+export default function Asistente({ calc, base, cob, contexto = "asistente", rol = "dueno", compacto = false }) {
+  const preps = preparadas(calc, base, contexto, cob);
   const [msjs, setMsjs] = useState([{ de: "ia", t: `${rol === "oficina" ? "Hola, Sofía." : "Hola."} Soy el asistente de **Transportes del Valle**. Conozco el personal, las unidades, los gastos y las metas. Pregúntame lo que quieras o elige una pregunta.`, viejo: true }]);
   const [txt, setTxt] = useState("");
   const [pensando, setPensando] = useState(false);
@@ -124,7 +125,7 @@ export default function Asistente({ calc, base, contexto = "asistente", rol = "d
 }
 
 /* Botón flotante: el asistente disponible en cada sección */
-export function Pregunta({ calc, base, contexto, rol = "dueno" }) {
+export function Pregunta({ calc, base, cob, contexto, rol = "dueno" }) {
   const [abierto, setAbierto] = useState(false);
   useEffect(() => {
     if (!abierto) return;
@@ -138,7 +139,7 @@ export function Pregunta({ calc, base, contexto, rol = "dueno" }) {
         <div className="cajon-fondo" onClick={e => { if (e.target === e.currentTarget) setAbierto(false); }}>
           <aside className="cajon" role="dialog" aria-modal="true" aria-label="Asistente">
             <div className="cajon-cab"><p className="prompt mono">asistente · {NOMBRE_SEC[contexto]?.toLowerCase()}</p><button className="btn chico" onClick={() => setAbierto(false)} aria-label="Cerrar"><Ico n="cerrar" style={{ width: 16, height: 16 }} /></button></div>
-            <Asistente calc={calc} base={base} contexto={contexto} rol={rol} compacto />
+            <Asistente calc={calc} base={base} cob={cob} contexto={contexto} rol={rol} compacto />
           </aside>
         </div>
       )}

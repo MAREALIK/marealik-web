@@ -313,3 +313,88 @@ button.kpi:hover{border-color:rgba(0,209,193,.5)}
 .chip-fac{font-size:11px;padding:2px 8px;border-radius:99px}
 .chip-fac.si{background:rgba(0,209,193,.14);color:var(--turquesa)}
 .chip-fac.no{background:rgba(255,181,71,.14);color:var(--ambar)}
+
+/* Recorrido guiado */
+.recorrido{position:fixed;inset:0;z-index:95}
+.recorrido .velo{position:absolute;inset:0;background:rgba(2,6,14,.72)}
+.recorrido .foco{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(2,6,14,.72),0 0 0 2px var(--turquesa),0 0 30px rgba(0,209,193,.6);transition:all .4s var(--curva);pointer-events:none}
+.recorrido .globo{position:fixed;width:min(360px,calc(100vw - 24px));padding:18px 18px 14px;display:grid;gap:8px;background:rgba(10,31,68,.97);border-color:rgba(0,209,193,.5);animation:entra .35s var(--curva);transition:top .4s var(--curva),left .4s var(--curva)}
+.recorrido .globo h3{font-size:18px}
+.recorrido .globo p{font-size:14px;color:var(--niebla)}
+.recorrido .paso-n{font-size:11px !important;color:var(--turquesa) !important}
+.globo-acc{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
+
+/* Vida real (QR) */
+.vida-real{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;padding:22px 24px;position:relative;overflow:hidden;background:linear-gradient(120deg,rgba(0,209,193,.12),rgba(110,193,255,.04) 60%)}
+.vida-real::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;background:linear-gradient(120deg,rgba(0,209,193,.8),transparent 50%,rgba(110,193,255,.4));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.vida-real h2{font-size:22px;margin:6px 0 6px}
+.vr-pasos{margin:14px 0 0;padding-left:20px;display:grid;gap:6px;font-size:14px;color:var(--niebla)}
+.vr-pasos b{color:var(--blanco);font-weight:600}
+.vr-qr{display:grid;justify-items:center;gap:6px;text-align:center}
+.vr-qr img{width:168px;height:168px;border-radius:14px;background:#fff;padding:8px;box-shadow:0 0 0 1px rgba(0,209,193,.5),0 0 30px rgba(0,209,193,.35)}
+.vr-qr p{font-size:13px;color:var(--niebla)}
+.vr-qr b{color:var(--turquesa);letter-spacing:.12em}
+.vr-cargando{width:168px;height:168px;display:grid;place-items:center;border-radius:14px;border:1px dashed rgba(0,209,193,.4);font:12px var(--mono);color:var(--turquesa);padding:10px}
+@media (max-width:700px){.vida-real{grid-template-columns:1fr}.vr-qr{justify-items:start;text-align:left}}
+
+/* Modales, exportar, quiero, app */
+.modal-fondo{position:fixed;inset:0;z-index:85;background:rgba(2,6,14,.6);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;animation:aparece-f .25s ease}
+.modal{width:100%;max-height:calc(100svh - 32px);overflow-y:auto;padding:20px 22px;background:rgba(10,31,68,.98);animation:entra .35s var(--curva)}
+.modal-cab{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.modal-cab h2{font-size:20px}
+.form-q{display:grid;gap:12px}
+.form-q textarea{width:100%;font:400 15px var(--texto);color:var(--blanco);background:rgba(4,11,26,.7);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px;resize:vertical}
+.listo-q{display:grid;gap:12px;justify-items:start}
+.exportar-m{position:relative}
+.menu-baja{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:grid;min-width:150px;padding:6px;background:rgba(10,31,68,.98)}
+.menu-baja button{all:unset;cursor:pointer;padding:9px 12px;border-radius:8px;font-size:14px}
+.menu-baja button:hover,.menu-baja button:focus-visible{background:rgba(0,209,193,.12);outline:none}
+.quiero-btn,.app-btn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;font:500 13px var(--texto);color:var(--gris);padding:9px 12px;border-radius:10px;transition:color .2s,background .2s}
+.quiero-btn{color:var(--turquesa);border:1px solid rgba(0,209,193,.35)}
+.quiero-btn:hover{background:rgba(0,209,193,.1)}
+.app-btn:hover{color:var(--blanco);background:rgba(255,255,255,.05)}
+.quiero-btn:focus-visible,.app-btn:focus-visible{outline:2px solid var(--turquesa)}
+.pie-seccion{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:8px 0 4px;border-top:1px solid var(--linea);margin-top:6px}
+.app-aviso{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+.app-aviso ul{margin:10px 0;padding-left:18px;display:grid;gap:6px;font-size:14px;color:var(--niebla)}
+.app-aviso p{font-size:14.5px}
+.mini-tel{width:92px;height:184px;border-radius:20px;padding:6px;background:linear-gradient(150deg,#3A4A66,#0B1324 50%,#46587A);box-shadow:0 0 0 1px rgba(255,255,255,.2),0 0 30px rgba(0,209,193,.3)}
+.mini-pantalla{height:100%;border-radius:15px;background:#071733;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:22px 8px;align-content:start}
+.mini-pantalla span{aspect-ratio:1;border-radius:6px;background:rgba(110,193,255,.15)}
+.mini-pantalla span.activo{background:var(--turquesa);box-shadow:0 0 12px var(--turquesa)}
+@media (max-width:520px){.app-aviso{grid-template-columns:1fr}.mini-tel{display:none}}
+
+/* Pestañas de oficina y cobranza */
+.pestanas-o{display:flex;gap:6px;padding:4px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);width:fit-content;max-width:100%;overflow-x:auto}
+.pestanas-o button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:9px;font:500 14px var(--texto);color:var(--gris);white-space:nowrap}
+.pestanas-o button[aria-selected="true"]{background:var(--turquesa);color:var(--noche)}
+.pestanas-o button:focus-visible{outline:2px solid var(--turquesa)}
+.antiguedad{display:flex;height:14px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.06)}
+.antiguedad i{display:block;height:100%;animation:llena 1s var(--curva) both;transform-origin:left}
+.leyenda-a{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px}
+.leyenda-a span{display:flex;align-items:center;gap:6px}
+.leyenda-a i{width:10px;height:10px;border-radius:3px}
+.cliente-fila{cursor:pointer}
+.cliente-fila:hover td{background:rgba(255,255,255,.03)}
+.acciones-c{display:flex;flex-wrap:wrap;gap:6px}
+.wa-burbuja{background:#0B3B2E;border-radius:12px 12px 12px 4px;padding:12px 14px;font-size:14px;line-height:1.5;white-space:pre-wrap;color:#E6F5EF;border:1px solid rgba(37,211,102,.35)}
+.generadores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.generadores{grid-template-columns:1fr}}
+.generador{padding:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+.hoja{width:76px;height:98px;border-radius:6px;background:#F4F7FB;position:relative;box-shadow:0 10px 24px rgba(0,0,0,.4);overflow:hidden;flex:0 0 auto}
+.hoja::before{content:"";position:absolute;left:0;right:0;top:0;height:20px;background:#0A1F44;border-bottom:2px solid #00A89B}
+.hoja::after{content:"";position:absolute;left:9px;right:9px;top:30px;height:52px;background:repeating-linear-gradient(#C9D3E1 0 3px,transparent 3px 9px)}
+.generador h3{font-size:17px;margin-bottom:4px}
+.generador p{font-size:13.5px;color:var(--gris)}
+.generador .controles-g{display:grid;gap:10px;margin-top:12px}
+.partida{display:grid;grid-template-columns:minmax(0,2fr) 70px 100px;gap:8px}
+.campo-in{width:100%;min-width:0;font:400 14px var(--texto);color:var(--blanco);background:rgba(4,11,26,.7);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:9px 10px}
+.campo-in:focus{outline:none;border-color:var(--turquesa)}
+.aviso-enlace{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px auto 0;width:min(440px,calc(100% - 32px));padding:12px 14px;border-radius:12px;background:rgba(0,209,193,.12);border:1px solid rgba(0,209,193,.5);font-size:14px;color:var(--blanco)}
+.aviso-enlace.mal{background:rgba(255,92,122,.1);border-color:rgba(255,92,122,.5)}
+.lateral .extra-lat{margin-top:auto;display:grid;gap:6px}
+.lateral .extra-lat + .pie-lat{margin-top:8px}
+.ver-tour{all:unset;cursor:pointer;font-size:12px;color:var(--gris);padding:4px 12px}
+.ver-tour:hover{color:var(--blanco)}
+.solo-cel{display:none}
+@media (max-width:860px){.solo-cel{display:flex}}

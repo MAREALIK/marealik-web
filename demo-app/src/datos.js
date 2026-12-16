@@ -145,3 +145,40 @@ export function posicion(u, ahora = Date.now()) {
   const a = pts[i], b = pts[i + 1];
   return { p: [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], avance: t, regreso: !ida };
 }
+
+/* ===== Cobranza ===== */
+export async function cargarCobranza() {
+  const [cli, fac, pag] = await Promise.all([
+    sb.from("clientes").select("*").order("id"),
+    sb.from("facturas_cobrar").select("*").order("vence"),
+    sb.from("pagos_visita").select("*").order("creado", { ascending: false })
+  ]);
+  const err = [cli, fac, pag].find(r => r.error);
+  if (err) throw err.error;
+  return { clientes: cli.data, facturas: fac.data, pagos: pag.data };
+}
+
+export function calcularCobranza(cob, hoy) {
+  const h = new Date(hoy + "T12:00:00").getTime();
+  const pagadoVisita = {};
+  cob.pagos.forEach(p => { pagadoVisita[p.factura_id] = (pagadoVisita[p.factura_id] || 0) + +p.monto; });
+  const facturas = cob.facturas.map(f => {
+    const saldo = Math.max(0, +f.monto - +f.pagado - (pagadoVisita[f.id] || 0));
+    const diasVencida = Math.round((h - new Date(f.vence + "T12:00:00").getTime()) / 864e5);
+    return { ...f, saldo, diasVencida, cobradaHoy: !!pagadoVisita[f.id] };
+  });
+  const tramo = (d) => d <= 0 ? "Al corriente" : d <= 30 ? "1 a 30 días" : d <= 60 ? "31 a 60 días" : "Más de 60 días";
+  const tramos = { "Al corriente": 0, "1 a 30 días": 0, "31 a 60 días": 0, "Más de 60 días": 0 };
+  facturas.filter(f => f.saldo > 0.5).forEach(f => { tramos[tramo(f.diasVencida)] += f.saldo; });
+  const porCliente = cob.clientes.map(c => {
+    const fs = facturas.filter(f => f.cliente_id === c.id);
+    const pend = fs.filter(f => f.saldo > 0.5);
+    return { ...c, facturas: fs, pendientes: pend.length, saldo: pend.reduce((s, f) => s + f.saldo, 0),
+      vencido: pend.filter(f => f.diasVencida > 0).reduce((s, f) => s + f.saldo, 0), maxDias: Math.max(0, ...pend.map(f => f.diasVencida)) };
+  }).sort((a, b) => b.vencido - a.vencido || b.saldo - a.saldo);
+  const porCobrar = facturas.reduce((s, f) => s + f.saldo, 0);
+  const vencido = facturas.filter(f => f.diasVencida > 0).reduce((s, f) => s + f.saldo, 0);
+  const hoyMs = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City" });
+  const cobradoHoy = cob.pagos.filter(p => hoyMs.format(new Date(p.creado)) === hoy).reduce((s, p) => s + +p.monto, 0);
+  return { facturas, porCliente, porCobrar, vencido, tramos, cobradoHoy, mas60: tramos["Más de 60 días"] };
+}
