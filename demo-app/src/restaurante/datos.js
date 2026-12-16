@@ -35,6 +35,7 @@ export async function cargarEventos() {
   return data;
 }
 
+const junta = (items) => { const m = {}; items.forEach(i => { m[i.p] = (m[i.p] || 0) + i.c; }); return Object.entries(m).map(([p, c]) => ({ p: +p, c })); };
 export const costoPlatillo = (base, pid) => (base.receta[pid] || []).reduce((s, r) => s + r.cantidad * base.insumos.find(i => i.id === r.insumo_id).costo, 0);
 
 /* Junta los datos de ejemplo (que avanzan con el reloj) con lo que capturó este visitante */
@@ -47,7 +48,7 @@ export function calcular(base, eventos, ahora = new Date()) {
 
   // Ventas: las de ejemplo hasta este minuto + las que capturó el visitante como mesero
   const ventas = [
-    ...base.ventasBase.filter(v => new Date(v.hora).getTime() <= T).map(v => ({ ...v, propia: false })),
+    ...base.ventasBase.filter(v => new Date(v.hora).getTime() <= T).map(v => ({ ...v, items: junta(v.items), propia: false })),
     ...evHoy.filter(e => e.tipo === "venta").map(e => ({ id: e.id, sucursal_id: e.sucursal_id, hora: e.creado, mesa: e.datos.mesa, mesero: e.datos.mesero, items: e.datos.items, total: e.datos.total, propia: true }))
   ].sort((a, b) => new Date(b.hora) - new Date(a.hora));
 
@@ -76,11 +77,11 @@ export function calcular(base, eventos, ahora = new Date()) {
   ];
   mermas.forEach(m => { const s = S[m.sucursal_id]; s.merma[m.insumo_id] = (s.merma[m.insumo_id] || 0) + m.cantidad; s.mermaPesos += m.cantidad * ins[m.insumo_id].costo; });
 
-  // Inventario y pronóstico: a qué hora se acaba con el ritmo de las últimas 2 horas
-  const hace2 = T - 2 * 3600e3;
-  const ritmo = {};
-  ventas.filter(v => new Date(v.hora).getTime() >= hace2).forEach(v => v.items.forEach(it => (base.receta[it.p] || []).forEach(r => {
-    const k = v.sucursal_id + "-" + r.insumo_id; ritmo[k] = (ritmo[k] || 0) + r.cantidad * it.c / 2;
+  // Pronóstico: lo que se espera vender el resto del día (patrón de un día normal), en orden de hora
+  const futuras = base.ventasBase.filter(v => new Date(v.hora).getTime() > T);
+  const usoFuturo = {}; // "suc-insumo" -> [{t, c}]
+  futuras.forEach(v => v.items.forEach(it => (base.receta[it.p] || []).forEach(r => {
+    (usoFuturo[v.sucursal_id + "-" + r.insumo_id] ||= []).push({ t: v.hora, c: r.cantidad * it.c });
   })));
   // Lo que falta por vender hoy según el patrón del día (para no exagerar el pronóstico a deshoras)
   const minAhora = minutosMX(ahora);
@@ -89,11 +90,12 @@ export function calcular(base, eventos, ahora = new Date()) {
     const ini = +(base.stockInicio.find(x => x.sucursal_id === s.id && x.insumo_id === i.id)?.cantidad || 0);
     const sx = S[s.id];
     const stock = ini + (sx.entradas[i.id] || 0) - (sx.consumo[i.id] || 0) - (sx.merma[i.id] || 0);
-    const r = ritmo[s.id + "-" + i.id] || 0;
-    let seAcaba = null;
-    if (r > 0 && stock > 0) { const min = minAhora + stock / r * 60; if (min < 23 * 60) seAcaba = `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(Math.floor(min % 60)).padStart(2, "0")}`; }
+    let seAcaba = null, faltaHoy = 0, acum = 0;
+    for (const u of usoFuturo[s.id + "-" + i.id] || []) { acum += u.c; if (!seAcaba && acum > stock) seAcaba = hora(u.t); }
+    if (acum > stock) faltaHoy = acum - Math.max(0, stock);
+    const r = acum;
     inventario.push({ sucursal_id: s.id, insumo: i, inicio: ini, entradas: sx.entradas[i.id] || 0, consumo: sx.consumo[i.id] || 0, merma: sx.merma[i.id] || 0,
-      stock: Math.max(0, stock), bajo: stock <= i.minimo, agotado: stock <= 0, seAcaba, valor: Math.max(0, stock) * i.costo, ritmo: r });
+      stock: Math.max(0, stock), bajo: stock <= i.minimo, agotado: stock <= 0, seAcaba, faltaHoy, porVender: r, valor: Math.max(0, stock) * i.costo });
   }));
 
   // Asistencia: el cocinero (visitante) aparece solo cuando registra su entrada
@@ -130,7 +132,7 @@ export function calcular(base, eventos, ahora = new Date()) {
 
   const alertas = [];
   inventario.filter(x => x.agotado).forEach(x => alertas.push({ c: "rojo", t: `${x.insumo.nombre} agotado en ${S[x.sucursal_id].nombre}`, d: "Ya no alcanza para los platillos que lo usan" }));
-  inventario.filter(x => !x.agotado && x.seAcaba).forEach(x => alertas.push({ c: "rojo", t: `${x.insumo.nombre} se acaba a las ${x.seAcaba} en ${S[x.sucursal_id].nombre}`, d: `Quedan ${cant(x.stock, x.insumo.unidad)} al ritmo de hoy` }));
+  inventario.filter(x => !x.agotado && x.seAcaba).forEach(x => alertas.push({ c: "rojo", t: `${x.insumo.nombre} se acaba a las ${x.seAcaba} en ${S[x.sucursal_id].nombre}`, d: `Quedan ${cant(x.stock, x.insumo.unidad)}; para la noche faltan ${cant(x.faltaHoy, x.insumo.unidad)}` }));
   inventario.filter(x => x.bajo && !x.agotado && !x.seAcaba).forEach(x => alertas.push({ c: "ambar", t: `${x.insumo.nombre} bajo el mínimo en ${S[x.sucursal_id].nombre}`, d: `${cant(x.stock, x.insumo.unidad)} · mínimo ${cant(x.insumo.minimo, x.insumo.unidad)}` }));
   fueraRango.slice(0, 2).forEach(t => alertas.push({ c: "rojo", t: `${t.equipo} a ${num(t.grados)} °C en ${S[t.sucursal_id].nombre}`, d: `Fuera de rango a las ${hora(t.creado)}` }));
   conteo.filter(c => c.pesos < -150).forEach(c => alertas.push({ c: "ambar", t: `Faltaron ${cant(-c.dif, c.insumo.unidad)} de ${c.insumo.nombre.toLowerCase()} en el conteo de anoche`, d: `${S[c.sucursal_id].nombre} · ${pesos(-c.pesos)}` }));

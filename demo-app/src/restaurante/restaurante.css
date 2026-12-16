@@ -115,3 +115,6 @@ label.campo-in:focus-within{border-color:var(--turquesa)}
   .leyenda-cuad{grid-template-columns:1fr}
   .grafica-menu .punto text{font-size:10px}
 }
+@media (max-width:980px){.restaurante .barra .empresa{display:none}}
+@media (max-width:720px){.restaurante .chip-demo{display:none}.restaurante .rol button{padding:8px 11px;font-size:13px;gap:6px}}
+@media (max-width:460px){.restaurante .rol button .ico{display:none}.restaurante .rol button{padding:8px 10px;font-size:12.5px}.restaurante .barra{gap:8px}}
