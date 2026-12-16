@@ -68,7 +68,7 @@ function Escribe({ texto }) {
 function Inicio({ base, calc, capturas, nuevas, ir }) {
   const u14 = calc.unidades.find(u => u.id === 14);
   const pm = calc.areas["Mantenimiento"] / calc.presup["Mantenimiento"] * 100;
-  const luis = calc.entrada ? `Luis Herrera ya registró su entrada a las **${hora(calc.entrada.creado)}**.` : `Falta que **Luis Herrera** registre su entrada.`;
+  const luis = calc.entrada ? `Luis Herrera registró su entrada a las **${hora(calc.entrada.creado)}** con foto y ubicación.` : `Falta que **Luis Herrera** registre su entrada.`;
   const texto = `Buen día. Hoy llegaron **${calc.presentes} de ${calc.total}** y hay **${calc.retardos} retardos**. ${luis} Tienes **${calc.enRuta} unidades en ruta** y el mes va **${num(calc.sobrePlan, 0)}% arriba** de lo planeado. Ojo con mantenimiento: va al **${Math.round(pm)}%** del presupuesto, y la unidad 14 ya suma **${pesos(u14.repTotal)}** en reparaciones.`;
   return (
     <>
