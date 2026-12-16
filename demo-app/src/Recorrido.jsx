@@ -10,10 +10,11 @@ const PASOS = [
   { sel: ".quiero-btn", t: "¿Te gustó?", d: "Desde aquí pides un sistema así para tu empresa. Te armamos una muestra con tus datos en 72 horas." }
 ];
 
-export default function Recorrido({ alTerminar }) {
+export default function Recorrido({ alTerminar, pasos = PASOS }) {
+  const PASOS_ = pasos;
   const [i, setI] = useState(0);
   const [caja, setCaja] = useState(null);
-  const paso = PASOS[i];
+  const paso = PASOS_[i];
 
   useLayoutEffect(() => {
     if (!paso.sel) { setCaja(null); return; }
@@ -31,7 +32,7 @@ export default function Recorrido({ alTerminar }) {
     document.addEventListener("keydown", tecla); return () => document.removeEventListener("keydown", tecla);
   });
 
-  const sig = () => i < PASOS.length - 1 ? setI(i + 1) : alTerminar();
+  const sig = () => i < PASOS_.length - 1 ? setI(i + 1) : alTerminar();
   const vw = window.innerWidth, vh = window.innerHeight;
   let estilo = { left: "50%", top: "50%", transform: "translate(-50%,-50%)" };
   if (caja) {
@@ -43,12 +44,12 @@ export default function Recorrido({ alTerminar }) {
     <div className="recorrido" role="dialog" aria-modal="true" aria-label="Recorrido de la demo">
       {caja ? <div className="foco" style={{ left: caja.x, top: caja.y, width: caja.w, height: caja.h }} /> : <div className="velo" />}
       <div className="globo cristal" style={estilo}>
-        <p className="mono paso-n">{i + 1} de {PASOS.length}</p>
+        <p className="mono paso-n">{i + 1} de {PASOS_.length}</p>
         <h3>{paso.t}</h3>
         <p>{paso.d}</p>
         <div className="globo-acc">
           <button className="btn chico" onClick={alTerminar}>Saltar</button>
-          <button className="btn chico lleno" onClick={sig} autoFocus>{i === 0 ? "Empezar" : i < PASOS.length - 1 ? "Siguiente" : "Listo, a probar"}</button>
+          <button className="btn chico lleno" onClick={sig} autoFocus>{i === 0 ? "Empezar" : i < PASOS_.length - 1 ? "Siguiente" : "Listo, a probar"}</button>
         </div>
       </div>
     </div>

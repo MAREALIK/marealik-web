@@ -5,7 +5,7 @@ import { sb } from "./sb.js";
 const ahoraTxt = () => new Date().toLocaleString("es-MX", { timeZone: "America/Mexico_City", day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
 /* Cámara de la app: solo toma fotos en vivo (no galería) y les pega hora, ubicación y quién */
-export default function Camara({ titulo, frente, quien, esTicket, alEnviar, alCerrar }) {
+export default function Camara({ titulo, frente, quien, esTicket, alEnviar, alCerrar, textoEnviar = "Enviar al dueño" }) {
   const video = useRef(null), stream = useRef(null);
   const [fase, setFase] = useState("abriendo"); // abriendo | vivo | foto | error
   const [foto, setFoto] = useState(null); // { blob, url }
@@ -118,7 +118,7 @@ export default function Camara({ titulo, frente, quien, esTicket, alEnviar, alCe
           {err && <p className="aviso-error" role="alert">{err}</p>}
           <div className="fila" style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 10 }}>
             <button className="btn" onClick={() => { setFoto(null); setLeyo(""); abre(); }} disabled={enviando}>Repetir</button>
-            <button className="btn lleno" onClick={enviar} disabled={enviando || leyendo}>{enviando ? "Enviando…" : "Enviar al dueño"}</button>
+            <button className="btn lleno" onClick={enviar} disabled={enviando || leyendo}>{enviando ? "Enviando…" : textoEnviar}</button>
           </div>
         </div>
       ) : (

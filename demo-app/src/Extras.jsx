@@ -56,7 +56,8 @@ export function Exportar({ nombre, columnas, filas }) {
 }
 
 /* Probarlo en la vida real: el celular se enlaza con este panel */
-export function VidaReal({ compacto = false }) {
+const VR_TEXTO = { quien: "el chofer", pasos: [["Escanea el código", " con la cámara de tu celular."], ["Registra tu entrada", " con una selfie, inicia el viaje o sube un ticket."], ["Mira esta pantalla:", " aparece al instante con tu foto, hora y ubicación."]] };
+export function VidaReal({ compacto = false, texto = VR_TEXTO }) {
   const [codigo, setCodigo] = useState(null);
   const [qr, setQr] = useState("");
   const [error, setError] = useState("");
@@ -66,24 +67,20 @@ export function VidaReal({ compacto = false }) {
     const { data, error: e } = await sb.rpc("crear_codigo");
     if (e || !data) { setError("No se pudo generar el código. Intenta de nuevo."); return; }
     setCodigo(data);
-    const url = `${location.origin}/demo/?unir=${data}`;
+    const url = `${location.origin}${location.pathname}?unir=${data}`;
     const QR = await import("qrcode");
     setQr(await QR.toDataURL(url, { margin: 1, width: 360, color: { dark: "#0A1F44", light: "#FFFFFF" } }));
   };
   useEffect(() => { if (abierto && !codigo) genera(); }, [abierto]);
-  const url = codigo ? `${location.host}/demo/?unir=${codigo}` : "";
+  const url = codigo ? `${location.host}${location.pathname}?unir=${codigo}` : "";
   if (!abierto) return <button className="btn chico" onClick={() => setAbierto(true)}><Ico n="chofer" style={{ width: 15, height: 15 }} />Pruébalo con tu celular</button>;
   return (
     <section className="vida-real cristal" aria-labelledby="t-vida">
       <div className="vr-texto">
         <p className="prompt mono" style={{ fontSize: 12, color: "var(--turquesa)" }}>pruébalo en la vida real</p>
         <h2 id="t-vida">¿Quieres ver cómo funciona de verdad?</h2>
-        <p className="tenue">Usa tu celular como si fueras el chofer y mira cómo llega todo aquí, al panel del dueño.</p>
-        <ol className="vr-pasos">
-          <li><b>Escanea el código</b> con la cámara de tu celular.</li>
-          <li><b>Registra tu entrada</b> con una selfie, inicia el viaje o sube un ticket.</li>
-          <li><b>Mira esta pantalla:</b> aparece al instante con tu foto, hora y ubicación.</li>
-        </ol>
+        <p className="tenue">Usa tu celular como si fueras {texto.quien} y mira cómo llega todo aquí, al panel del dueño.</p>
+        <ol className="vr-pasos">{texto.pasos.map(([b, t]) => <li key={b}><b>{b}</b>{t}</li>)}</ol>
       </div>
       <div className="vr-qr">
         {qr ? <img src={qr} alt={`Código QR para abrir la demo en tu celular: ${url}`} width="180" height="180" /> : <span className="vr-cargando">{error || "~> generando código…"}</span>}

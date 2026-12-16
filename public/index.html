@@ -515,6 +515,13 @@ p{margin:0}
 .plan .sello-plan{position:absolute;top:-12px;left:clamp(26px,3vw,38px);font:500 12px var(--mono);color:var(--noche);background:var(--turquesa);padding:4px 10px;border-radius:99px}
 .plan .cifra .hasta{font-size:.55em;color:var(--niebla);letter-spacing:-.02em;white-space:nowrap}
 .plan .mes .dia{display:block;margin-top:4px;font:400 13px var(--mono);color:var(--gris)}
+.giros-demo{display:grid;gap:10px;margin-top:30px;max-width:520px}
+.giro-demo{display:grid;gap:3px;padding:16px 20px;border-radius:16px;border:1px solid rgba(0,209,193,.35);background:rgba(0,209,193,.06);text-decoration:none;color:var(--niebla);transition:background .25s,border-color .25s,transform .25s var(--curva)}
+.giro-demo b{font:500 19px var(--display);color:var(--blanco)}
+.giro-demo span{font-size:14px;color:var(--gris)}
+a.giro-demo::after{content:"Entrar";justify-self:start;margin-top:6px;font:500 13px var(--mono);color:var(--turquesa)}
+a.giro-demo:hover{background:rgba(0,209,193,.14);border-color:var(--turquesa);transform:translateX(4px)}
+.giro-demo.pronto{border-style:dashed;border-color:rgba(199,214,236,.2);background:transparent;opacity:.7}
 .plan .opc{display:inline-block;font:500 12px var(--mono);color:var(--cielo);border:1px solid rgba(110,193,255,.4);border-radius:99px;padding:2px 9px;margin-right:6px;vertical-align:2px}
 .nota-precios{margin-top:22px;font-size:14px;color:var(--gris);max-width:80ch}
 @media (max-width:960px){.precios{grid-template-columns:1fr}}
@@ -1046,11 +1053,13 @@ body.menu-abierto .wa-flotante{opacity:0;pointer-events:none}
       <div>
         <p class="etiqueta">demo</p>
         <h2 id="t-demo" style="margin-top:22px">Pruébala tú mismo</h2>
-        <p class="lead" style="margin-top:22px">Entra a la app de una empresa de transporte de ejemplo y tócala como si fuera tuya: el panel del dueño, la captura del chofer y el asistente.</p>
-        <div class="acciones">
-          <a class="boton boton-lleno" href="/demo/">Entrar a la demo</a>
+        <p class="lead" style="margin-top:22px">Elige el giro más parecido al tuyo y tócalo como si fuera tu empresa: el panel del dueño, la captura desde el celular y el asistente.</p>
+        <div class="giros-demo">
+          <a class="giro-demo" href="/demo/" data-demo="transporte"><b>Transporte y logística</b><span>Asistencia, unidades en el mapa, diesel, gastos y cobranza</span></a>
+          <a class="giro-demo" href="/demo/restaurante/" data-demo="restaurante"><b>Restaurante</b><span>Inventario que baja con cada platillo, proveedores, merma y costo de recetas</span></a>
+          <span class="giro-demo pronto" aria-disabled="true"><b>Condominios y fraccionamientos</b><span>Muy pronto</span></span>
         </div>
-        <p class="nota-precios">Solo te pedimos tu nombre y tu WhatsApp. Ábrela en tu celular para usar la cámara del chofer.</p>
+        <p class="nota-precios">Solo te pedimos tu nombre y tu WhatsApp. Ábrela en tu celular para usar la cámara.</p>
       </div>
       <div class="terminal cristal revela">
         <div class="tapa"><i></i><i></i><i></i><span>demo.marealik</span></div>
@@ -1258,7 +1267,7 @@ document.querySelectorAll(".js-wa").forEach(a => {
   a.href = enlaceWA || enlaceCorreo; if (enlaceWA) { a.target = "_blank"; a.rel = "noopener"; }
   a.addEventListener("click", () => window.medir && medir("clic_whatsapp", { origen: a.dataset.origen || "pagina" }));
 });
-document.querySelectorAll('a[href="/demo/"]').forEach(a => a.addEventListener("click", () => window.medir && medir("entrar_demo")));
+document.querySelectorAll('a[href^="/demo/"]').forEach(a => a.addEventListener("click", () => window.medir && medir("entrar_demo", { demo: a.dataset.demo || "transporte" })));
 document.querySelectorAll(".js-correo").forEach(a => { a.href = enlaceCorreo; });
 document.getElementById("anio").textContent = new Date().getFullYear();
 

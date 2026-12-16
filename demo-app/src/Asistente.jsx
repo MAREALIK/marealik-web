@@ -63,8 +63,13 @@ function Texto({ t, animar }) {
 const NOMBRE_SEC = { inicio: "Inicio", personal: "Personal", unidades: "Unidades", gastos: "Gastos", avance: "Avance", asistente: "Asistente", oficina: "Oficina" };
 
 export default function Asistente({ calc, base, cob, contexto = "asistente", rol = "dueno", compacto = false }) {
-  const preps = preparadas(calc, base, contexto, cob);
-  const [msjs, setMsjs] = useState([{ de: "ia", t: `${rol === "oficina" ? "Hola, Sofía." : "Hola."} Soy el asistente de **Transportes del Valle**. Conozco el personal, las unidades, los gastos y las metas. Pregúntame lo que quieras o elige una pregunta.`, viejo: true }]);
+  return <Chat preps={preparadas(calc, base, contexto, cob)} contexto={contexto} etiqueta={NOMBRE_SEC[contexto]} rol={rol} compacto={compacto}
+    saludo={`${rol === "oficina" ? "Hola, Sofía." : "Hola."} Soy el asistente de **Transportes del Valle**. Conozco el personal, las unidades, los gastos y las metas. Pregúntame lo que quieras o elige una pregunta.`} />;
+}
+
+/* Chat genérico: preguntas preparadas + preguntas libres a la IA (sirve para cualquier demo) */
+export function Chat({ preps, saludo, contexto, etiqueta, rol = "dueno", demo, compacto = false }) {
+  const [msjs, setMsjs] = useState([{ de: "ia", t: saludo, viejo: true }]);
   const [txt, setTxt] = useState("");
   const [pensando, setPensando] = useState(false);
   const [usadas, setUsadas] = useState(0);
@@ -80,7 +85,7 @@ export default function Asistente({ calc, base, cob, contexto = "asistente", rol
       setMsjs(m => [...m, { de: "ia", t: p.r, f: p.f, barras: p.barras }]); setPensando(false); return;
     }
     try {
-      const { data, error } = await sb.functions.invoke("asistente", { body: { modo: "chat", pregunta: q, contexto: NOMBRE_SEC[contexto], rol } });
+      const { data, error } = await sb.functions.invoke("asistente", { body: { modo: "chat", pregunta: q, contexto: etiqueta, rol, demo } });
       if (error) {
         const cuerpo = await error.context?.json?.().catch(() => null);
         throw new Error(cuerpo?.error || "falla");
@@ -126,6 +131,10 @@ export default function Asistente({ calc, base, cob, contexto = "asistente", rol
 
 /* Botón flotante: el asistente disponible en cada sección */
 export function Pregunta({ calc, base, cob, contexto, rol = "dueno" }) {
+  return <Cajon etiqueta={NOMBRE_SEC[contexto]}><Asistente calc={calc} base={base} cob={cob} contexto={contexto} rol={rol} compacto /></Cajon>;
+}
+
+export function Cajon({ etiqueta, children }) {
   const [abierto, setAbierto] = useState(false);
   useEffect(() => {
     if (!abierto) return;
@@ -138,8 +147,8 @@ export function Pregunta({ calc, base, cob, contexto, rol = "dueno" }) {
       {abierto && (
         <div className="cajon-fondo" onClick={e => { if (e.target === e.currentTarget) setAbierto(false); }}>
           <aside className="cajon" role="dialog" aria-modal="true" aria-label="Asistente">
-            <div className="cajon-cab"><p className="prompt mono">asistente · {NOMBRE_SEC[contexto]?.toLowerCase()}</p><button className="btn chico" onClick={() => setAbierto(false)} aria-label="Cerrar"><Ico n="cerrar" style={{ width: 16, height: 16 }} /></button></div>
-            <Asistente calc={calc} base={base} cob={cob} contexto={contexto} rol={rol} compacto />
+            <div className="cajon-cab"><p className="prompt mono">asistente · {etiqueta?.toLowerCase()}</p><button className="btn chico" onClick={() => setAbierto(false)} aria-label="Cerrar"><Ico n="cerrar" style={{ width: 16, height: 16 }} /></button></div>
+            {children}
           </aside>
         </div>
       )}

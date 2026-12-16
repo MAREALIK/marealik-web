@@ -1,21 +1,23 @@
 /* Documentos y exportaciones: PDFs con formato de la empresa y tablas a Excel.
    Las librerías se cargan solo cuando se usan para que la demo abra rápido. */
 
-const EMPRESA = { nombre: "Transportes del Valle", rfc: "TVA100101AB1", dir: "Blvd. Atlixcáyotl 5200, Puebla, Pue.", tel: "222 555 0140", banco: "BBVA · CLABE 0126 5000 1234 5678 90" };
+let EMPRESA = { nombre: "Transportes del Valle", rfc: "TVA100101AB1", dir: "Blvd. Atlixcáyotl 5200, Puebla, Pue.", tel: "222 555 0140", banco: "BBVA · CLABE 0126 5000 1234 5678 90" };
 const MARINO = [10, 31, 68], TURQ = [0, 168, 155], GRIS = [90, 105, 130];
 const pesos = (n) => "$" + Number(n || 0).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fecha = (d) => { const v = d || new Date().toISOString(); return new Date(v.length === 10 ? v + "T12:00:00" : v).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City", day: "2-digit", month: "long", year: "numeric" }); };
 const limpio = (s) => String(s ?? "").replace(/[→·–—]/g, m => ({ "→": "-", "·": "|", "–": "-", "—": "-" }[m]));
 const archivo = (s) => limpio(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-");
 
-async function nuevoPDF() {
+export function ponEmpresa(e) { EMPRESA = { ...EMPRESA, ...e }; }
+export { tabla, total, pesos as pesosPDF, fecha as fechaPDF, limpio, archivo };
+export async function nuevoPDF() {
   const [{ jsPDF }, mod] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
   const autoTable = typeof mod.default === "function" ? mod.default : typeof mod.autoTable === "function" ? mod.autoTable : mod.default?.default;
   const doc = new jsPDF({ unit: "mm", format: "letter" });
   return { doc, autoTable };
 }
 
-function encabezado(doc, titulo, folio, extra = []) {
+export function encabezado(doc, titulo, folio, extra = []) {
   const W = doc.internal.pageSize.getWidth();
   doc.setFillColor(...MARINO); doc.rect(0, 0, W, 30, "F");
   doc.setFillColor(...TURQ); doc.rect(0, 30, W, 1.2, "F");
@@ -31,12 +33,12 @@ function encabezado(doc, titulo, folio, extra = []) {
   return y + 2;
 }
 
-function pie(doc) {
+export function pie(doc) {
   const n = doc.getNumberOfPages(), W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
   for (let i = 1; i <= n; i++) {
     doc.setPage(i); doc.setDrawColor(220); doc.line(15, H - 16, W - 15, H - 16);
     doc.setFontSize(7.5); doc.setTextColor(...GRIS);
-    doc.text("Generado automáticamente por el sistema de Transportes del Valle  |  Hecho por MAREALIK Systems  |  Documento de ejemplo", 15, H - 10);
+    doc.text("Generado automáticamente por el sistema de " + EMPRESA.nombre + "  |  Hecho por MAREALIK Systems  |  Documento de ejemplo", 15, H - 10);
     doc.text(`Página ${i} de ${n}`, W - 15, H - 10, { align: "right" });
   }
 }
@@ -99,7 +101,7 @@ export async function pdfRecordatorio(cliente, facturas) {
 export async function pdfOrdenCompra(o) {
   const { doc, autoTable } = await nuevoPDF();
   const folio = `OC-${new Date().getFullYear()}-${Date.now().toString().slice(-4)}`;
-  let y = encabezado(doc, "Orden de compra", folio, [["Proveedor:", o.proveedor || "Sin proveedor"], ["Área:", o.area], ["Entregar en:", "Patio Puebla, " + EMPRESA.dir], ["Condiciones:", o.condiciones || "Crédito 15 días"]]);
+  let y = encabezado(doc, "Orden de compra", folio, [["Proveedor:", o.proveedor || "Sin proveedor"], ["Área:", o.area], ["Entregar en:", o.entregar || "Patio Puebla, " + EMPRESA.dir], ["Condiciones:", o.condiciones || "Crédito 15 días"]]);
   const sub = o.partidas.reduce((s, p) => s + p.cantidad * p.precio, 0), iva = sub * 0.16;
   tabla(autoTable, doc, y, ["#", "Descripción", "Cantidad", "Precio unitario", "Importe"], o.partidas.map((p, i) => [String(i + 1), p.descripcion, String(p.cantidad), pesos(p.precio), pesos(p.cantidad * p.precio)]),
     { columnStyles: { 0: { halign: "center", cellWidth: 10 }, 2: { halign: "center" }, 3: { halign: "right" }, 4: { halign: "right" } } });
@@ -109,7 +111,7 @@ export async function pdfOrdenCompra(o) {
   [["Subtotal", sub], ["IVA 16%", iva]].forEach(([k, v]) => { doc.text(k, W - 90, y); doc.text(pesos(v), W - 20, y, { align: "right" }); y += 6; });
   y = total(doc, y, "Total", pesos(sub + iva)) + 6;
   doc.setDrawColor(...GRIS);
-  [["Solicitó", "Sofía Méndez · Administración"], ["Autorizó", "Dirección General"]].forEach(([k, v], i) => {
+  [["Solicitó", o.solicito || "Sofía Méndez · Administración"], ["Autorizó", "Dirección General"]].forEach(([k, v], i) => {
     const x = 15 + i * 95; doc.line(x, y + 14, x + 75, y + 14); doc.setFontSize(8.5); doc.setTextColor(...GRIS); doc.text(limpio(`${k}: ${v}`), x, y + 19);
   });
   pie(doc); doc.save(`Orden-de-compra-${folio}.pdf`);
