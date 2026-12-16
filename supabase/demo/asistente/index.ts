@@ -72,11 +72,14 @@ async function listaGemini(llave: string) {
   const ver = (n: string) => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || "0");
   const lista = (d.models || []).filter((m: any) => (m.supportedGenerationMethods || []).includes("generateContent")
     && /gemini-[\d.]+-flash/.test(m.name) && !/(image|tts|audio|live|embedding|exp|thinking)/.test(m.name)).map((m: any) => m.name);
-  // Primero Flash estable (más preciso), luego Flash-Lite como respaldo; los preview al final
-  lista.sort((x: string, y: string) => (/preview/.test(x) ? 1 : 0) - (/preview/.test(y) ? 1 : 0) || (/lite/.test(x) ? 1 : 0) - (/lite/.test(y) ? 1 : 0) || ver(y) - ver(x));
-  if (fijo) lista.unshift(fijo.startsWith("models/") ? fijo : "models/" + fijo);
-  if (!lista.length) throw new Error("gemini sin modelo flash");
-  return (modelosGemini = [...new Set(lista)].slice(0, 4));
+  // Flash-Lite más nuevo primero (rápido en la capa gratuita; los totales ya van precalculados),
+  // luego el Flash más nuevo y otro Lite de respaldo. Los preview quedan fuera.
+  const estables = lista.filter((n: string) => !/preview/.test(n)).sort((x: string, y: string) => ver(y) - ver(x));
+  const lites = estables.filter((n: string) => /lite/.test(n)), flashes = estables.filter((n: string) => !/lite/.test(n));
+  const orden = [lites[0], flashes[0], lites[1], flashes[1]].filter(Boolean) as string[];
+  if (fijo) orden.unshift(fijo.startsWith("models/") ? fijo : "models/" + fijo);
+  if (!orden.length) throw new Error("gemini sin modelo flash");
+  return (modelosGemini = [...new Set(orden)].slice(0, 4));
 }
 
 async function ia(sistema: string | null, partes: any[], maxTokens: number) {
@@ -90,11 +93,11 @@ async function ia(sistema: string | null, partes: any[], maxTokens: number) {
     let ultimo = "";
     const inicio = Date.now();
     for (const modelo of modelos) {
-      if (Date.now() - inicio > 40000) break;
+      if (Date.now() - inicio > 32000) break;
       let r: Response;
       try {
-        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": gem, "Content-Type": "application/json" }, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(16000) });
-      } catch (_e) { ultimo = modelo + " tardó demasiado"; continue; }
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": gem, "Content-Type": "application/json" }, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(13000) });
+      } catch (_e) { ultimo = modelo + " tardó demasiado"; console.log("tardó", modelo); continue; }
       if (r.ok) {
         const d = await r.json();
         const txt = (d.candidates?.[0]?.content?.parts || []).filter((x: any) => x.text && !x.thought).map((x: any) => x.text).join("").trim();
