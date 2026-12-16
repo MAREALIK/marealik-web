@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { sb, WEB_URL, WEB_KEY } from "./sb.js";
-import { cargarBase, cargarCapturas, calcular } from "./datos.js";
+import { cargarBase, cargarCapturas, cargarOficina, calcular, pesos } from "./datos.js";
 import Dueno from "./Dueno.jsx";
 import Chofer from "./Chofer.jsx";
+import Oficina from "./Oficina.jsx";
 import Ico from "./Iconos.jsx";
 
 const guarda = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
@@ -67,6 +68,7 @@ export default function App() {
   const [sesion, setSesion] = useState(undefined);
   const [base, setBase] = useState(null);
   const [capturas, setCapturas] = useState([]);
+  const [oficina, setOficina] = useState([]);
   const [error, setError] = useState("");
   const [rol, setRol] = useState(lee("demo-rol") || "dueno");
   const [toast, setToast] = useState(null);
@@ -82,10 +84,13 @@ export default function App() {
   useEffect(() => {
     if (!sesion) return;
     let vivo = true;
-    Promise.all([cargarBase(), cargarCapturas()]).then(([b, c]) => { if (vivo) { setBase(b); setCapturas(c); } })
+    Promise.all([cargarBase(), cargarCapturas(), cargarOficina()]).then(([b, c, o]) => { if (vivo) { setBase(b); setCapturas(c); setOficina(o); } })
       .catch(() => setError("No se pudieron cargar los datos. Recarga la página."));
     const canal = sb.channel("capturas").on("postgres_changes", { event: "INSERT", schema: "public", table: "capturas", filter: `user_id=eq.${sesion.user.id}` },
-      (p) => agrega(p.new, false)).subscribe();
+      (p) => agrega(p.new, false))
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "gastos_oficina", filter: `user_id=eq.${sesion.user.id}` }, (p) => agregaGasto(p.new, false))
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "gastos_oficina" }, (p) => setOficina(prev => prev.filter(x => x.id !== p.old.id)))
+      .subscribe();
     return () => { vivo = false; sb.removeChannel(canal); };
   }, [sesion?.user?.id]);
 
@@ -95,10 +100,16 @@ export default function App() {
     if (propia) setToast({ t: textoCaptura(c), accion: rolRef.current === "chofer" });
   };
 
+  const agregaGasto = (g, propio) => {
+    setOficina(prev => prev.some(x => x.id === g.id) ? prev : [g, ...prev]);
+    setNuevas(prev => new Set(prev).add(g.id));
+    if (propio) setToast({ t: `Gasto de ${pesos(g.monto)} guardado y enviado al dueño`, accion: true });
+  };
+
   useEffect(() => { if (!toast) return; const id = setTimeout(() => setToast(null), 6000); return () => clearTimeout(id); }, [toast]);
   const cambiaRol = (r) => { setRol(r); guarda("demo-rol", r); window.scrollTo({ top: 0 }); };
 
-  const calc = useMemo(() => base ? calcular(base, capturas) : null, [base, capturas]);
+  const calc = useMemo(() => base ? calcular(base, capturas, oficina) : null, [base, capturas, oficina]);
 
   if (sesion === undefined) return <div className="carga">~&gt; conectando…</div>;
   if (!sesion) return <Entrada alEntrar={() => {}} />;
@@ -113,13 +124,13 @@ export default function App() {
         <span className="chip-demo">{esEquipo ? "EQUIPO" : "DEMO"}</span>
         <Selector rol={rol} cambia={cambiaRol} />
       </header>
-      {rol === "dueno"
-        ? <Dueno base={base} calc={calc} capturas={capturas} nuevas={nuevas} />
-        : <Chofer calc={calc} alCapturar={(c) => agrega(c, true)} irDueno={() => cambiaRol("dueno")} />}
+      {rol === "dueno" && <Dueno base={base} calc={calc} capturas={capturas} nuevas={nuevas} />}
+      {rol === "oficina" && <Oficina base={base} calc={calc} alGuardar={(g) => agregaGasto(g, true)} alBorrar={(id) => setOficina(prev => prev.filter(x => x.id !== id))} />}
+      {rol === "chofer" && <Chofer calc={calc} alCapturar={(c) => agrega(c, true)} irDueno={() => cambiaRol("dueno")} />}
       {toast && (
         <div className="toast" role="status">
           <Ico n="enviar" /><span>{toast.t}</span>
-          {toast.accion && <button className="btn chico lleno" onClick={() => { setToast(null); cambiaRol("dueno"); }}>Verlo como dueño</button>}
+          {toast.accion && rol !== "dueno" && <button className="btn chico lleno" onClick={() => { setToast(null); cambiaRol("dueno"); }}>Verlo como dueño</button>}
         </div>
       )}
     </div>
@@ -145,6 +156,7 @@ function Selector({ rol, cambia }) {
     <div className="rol" ref={ref} role="group" aria-label="Ver como">
       <span className="pista" style={pista} />
       <button data-r="dueno" aria-pressed={rol === "dueno"} onClick={() => cambia("dueno")}><Ico n="dueno" className="ico" style={{ width: 16, height: 16 }} />Dueño</button>
+      <button data-r="oficina" aria-pressed={rol === "oficina"} onClick={() => cambia("oficina")}><Ico n="gastos" className="ico" style={{ width: 16, height: 16 }} />Oficina</button>
       <button data-r="chofer" aria-pressed={rol === "chofer"} onClick={() => cambia("chofer")}><Ico n="chofer" className="ico" style={{ width: 16, height: 16 }} />Chofer</button>
     </div>
   );

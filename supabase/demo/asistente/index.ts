@@ -12,15 +12,16 @@ const hoyMX = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(ne
 async function resumen(sb: any, uid: string) {
   const hoy = hoyMX();
   const hace30 = new Date(Date.now() - 30 * 864e5).toISOString();
-  const [emp, uni, asis, cargas, rep, gas, pres, metas, hitos, caps] = await Promise.all([
+  const [emp, uni, asis, cargas, rep, gas, pres, metas, hitos, caps, ofi] = await Promise.all([
     sb.from("empleados").select("id,nombre,puesto,area,sucursal"),
     sb.from("unidades").select("id,nombre,modelo,placas,chofer_id,estado,ruta,km_actual,rend_meta"),
     sb.from("asistencias").select("empleado_id,entrada,salida,retardo,falta").eq("fecha", hoy),
     sb.from("cargas_diesel").select("unidad_id,fecha,litros,precio,km").gte("fecha", hace30),
     sb.from("reparaciones").select("unidad_id,fecha,concepto,taller,costo"),
-    sb.from("gastos").select("fecha,area,concepto,monto").gte("fecha", hace30.slice(0, 10)),
+    sb.from("gastos").select("fecha,area,concepto,proveedor,monto").gte("fecha", hace30.slice(0, 10)),
     sb.from("presupuestos").select("*"), sb.from("metas").select("*"), sb.from("hitos").select("*"),
-    sb.from("capturas").select("tipo,creado,datos,lat,lng").eq("user_id", uid).order("creado", { ascending: false }).limit(20)
+    sb.from("capturas").select("tipo,creado,datos,lat,lng").eq("user_id", uid).order("creado", { ascending: false }).limit(20),
+    sb.from("gastos_oficina").select("fecha,area,concepto,proveedor,monto,metodo,factura").eq("user_id", uid).order("creado", { ascending: false }).limit(50)
   ]);
   const nombre = Object.fromEntries((emp.data || []).map((e: any) => [e.id, e.nombre]));
   const hora = (t: string) => t ? new Date(t).toLocaleTimeString("es-MX", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }) : null;
@@ -37,45 +38,75 @@ async function resumen(sb: any, uid: string) {
       reparaciones: r.map((x: any) => `${x.concepto} ${x.fecha} $${x.costo}`), reparaciones_total_mxn: r.reduce((s: number, x: any) => s + +x.costo, 0) };
   }
   const areas: Record<string, number> = {};
-  for (const g of gas.data || []) areas[g.area] = (areas[g.area] || 0) + +g.monto;
+  for (const g of [...(gas.data || []), ...(ofi.data || [])]) areas[g.area] = (areas[g.area] || 0) + +g.monto;
+  const admin = (gas.data || []).filter((g: any) => g.area === "Administración").map((g: any) => ({ fecha: g.fecha, concepto: g.concepto, proveedor: g.proveedor, monto: +g.monto }));
   areas["Combustible"] = Object.values(porUnidad).reduce((s: number, u: any) => s + u.diesel_30_dias_mxn, 0);
   return {
     empresa: "Transportes del Valle (empresa de ejemplo), Puebla. 50 empleados, 14 unidades.", hoy,
+    conteos: {
+      empleados_total: (emp.data || []).length,
+      por_puesto: (emp.data || []).reduce((a: any, e: any) => (a[e.puesto] = (a[e.puesto] || 0) + 1, a), {}),
+      por_area: (emp.data || []).reduce((a: any, e: any) => (a[e.area] = (a[e.area] || 0) + 1, a), {}),
+      presentes_hoy: asistencia.filter((a: any) => !a.falta).length, faltas_hoy: asistencia.filter((a: any) => a.falta).length,
+      retardos_hoy: asistencia.filter((a: any) => a.retardo).length,
+      unidades_por_estado: (uni.data || []).reduce((a: any, u: any) => (a[u.estado] = (a[u.estado] || 0) + 1, a), {})
+    },
+    nota: "Usa 'conteos' para cualquier total; no cuentes a mano. Luis Herrera (chofer de la unidad 14) aparece en asistencia solo si ya registró su entrada en capturas.",
     asistencia_hoy: asistencia, empleados: emp.data, unidades: porUnidad,
     gastos_30_dias_por_area_mxn: areas, presupuesto_mensual_mxn: Object.fromEntries((pres.data || []).map((p: any) => [p.area, +p.mensual])),
     metas_del_mes: metas.data, hitos: hitos.data,
+    gastos_administracion_30_dias: admin,
+    gastos_capturados_hoy_por_la_oficina_sofia_mendez: ofi.data,
     capturas_del_chofer_luis_herrera_hoy: (caps.data || []).map((c: any) => ({ tipo: c.tipo, hora: hora(c.creado), datos: c.datos }))
   };
 }
 
 // ===== Motor de IA: Gemini (capa gratuita) o Claude si se configura su llave =====
-let modeloGemini: string | null = null;
-async function eligeGemini(llave: string) {
-  if (modeloGemini) return modeloGemini;
+let modelosGemini: string[] | null = null;
+async function listaGemini(llave: string) {
+  if (modelosGemini) return modelosGemini;
   const fijo = Deno.env.get("GEMINI_MODEL");
-  if (fijo) return (modeloGemini = fijo.startsWith("models/") ? fijo : "models/" + fijo);
-  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": llave } });
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": llave }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) throw new Error("gemini modelos " + r.status);
   const d = await r.json();
   const ver = (n: string) => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || "0");
   const lista = (d.models || []).filter((m: any) => (m.supportedGenerationMethods || []).includes("generateContent")
-    && /gemini-[\d.]+-flash/.test(m.name) && !/(image|tts|audio|live|embedding|exp|thinking)/.test(m.name));
-  lista.sort((x: any, y: any) => (/lite/.test(x.name) ? 1 : 0) - (/lite/.test(y.name) ? 1 : 0) || (/preview/.test(x.name) ? 1 : 0) - (/preview/.test(y.name) ? 1 : 0) || ver(y.name) - ver(x.name));
+    && /gemini-[\d.]+-flash/.test(m.name) && !/(image|tts|audio|live|embedding|exp|thinking)/.test(m.name)).map((m: any) => m.name);
+  // Primero Flash estable (más preciso), luego Flash-Lite como respaldo; los preview al final
+  lista.sort((x: string, y: string) => (/preview/.test(x) ? 1 : 0) - (/preview/.test(y) ? 1 : 0) || (/lite/.test(x) ? 1 : 0) - (/lite/.test(y) ? 1 : 0) || ver(y) - ver(x));
+  if (fijo) lista.unshift(fijo.startsWith("models/") ? fijo : "models/" + fijo);
   if (!lista.length) throw new Error("gemini sin modelo flash");
-  return (modeloGemini = lista[0].name);
+  return (modelosGemini = [...new Set(lista)].slice(0, 4));
 }
 
 async function ia(sistema: string | null, partes: any[], maxTokens: number) {
   const gem = Deno.env.get("GEMINI_API_KEY"), ant = Deno.env.get("ANTHROPIC_API_KEY");
   if (gem) {
-    const modelo = await eligeGemini(gem);
+    const modelos = await listaGemini(gem);
     const cuerpo: any = { contents: [{ role: "user", parts: partes.map(p => p.imagen ? { inline_data: { mime_type: "image/jpeg", data: p.imagen } } : { text: p.texto }) }],
       generationConfig: { maxOutputTokens: Math.max(maxTokens, 1024), temperature: 0.3 } };
+    console.log("modelos gemini", modelos.join(","));
     if (sistema) cuerpo.systemInstruction = { parts: [{ text: sistema }] };
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": gem, "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
-    if (!r.ok) { if (r.status === 404) modeloGemini = null; throw new Error("gemini " + r.status + " " + (await r.text()).slice(0, 200)); }
-    const d = await r.json();
-    return (d.candidates?.[0]?.content?.parts || []).filter((x: any) => x.text && !x.thought).map((x: any) => x.text).join("").trim();
+    let ultimo = "";
+    const inicio = Date.now();
+    for (const modelo of modelos) {
+      if (Date.now() - inicio > 40000) break;
+      let r: Response;
+      try {
+        r = await fetch(`https://generativelanguage.googleapis.com/v1beta/${modelo}:generateContent`, { method: "POST", headers: { "x-goog-api-key": gem, "Content-Type": "application/json" }, body: JSON.stringify(cuerpo), signal: AbortSignal.timeout(16000) });
+      } catch (_e) { ultimo = modelo + " tardó demasiado"; continue; }
+      if (r.ok) {
+        const d = await r.json();
+        const txt = (d.candidates?.[0]?.content?.parts || []).filter((x: any) => x.text && !x.thought).map((x: any) => x.text).join("").trim();
+        if (txt) { console.log("respondió", modelo, Date.now() - inicio, "ms"); return txt; }
+        ultimo = modelo + " sin texto";
+        continue;
+      }
+      ultimo = modelo + " " + r.status + " " + (await r.text()).slice(0, 120);
+      console.log("falló", ultimo);
+      if (![404, 429, 500, 503].includes(r.status)) break;
+    }
+    if (!ant) throw new Error("gemini " + ultimo);
   }
   if (ant) {
     const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": ant, "anthropic-version": "2023-06-01", "content-type": "application/json" },
@@ -107,6 +138,15 @@ Deno.serve(async (req) => {
   await sb.from("asistente_uso").upsert({ user_id: uid, preguntas: usadas + 1, actualizado: new Date().toISOString() });
 
   try {
+    if (b.modo === "factura") {
+      const img = String(b.imagen || "");
+      if (!img || img.length > 1_500_000) return json({ error: "imagen" }, 400);
+      const t = await ia(null, [{ imagen: img }, { texto: "Si la foto muestra una factura, nota o recibo de compra, extrae los datos. Responde SOLO con JSON sin texto extra: {\"proveedor\": texto|null, \"concepto\": texto corto|null, \"total\": número|null, \"fecha\": \"AAAA-MM-DD\"|null, \"es_factura\": true|false}. Si no se lee, pon todo en null." }], 300);
+      const m = t.match(/\{[\s\S]*\}/);
+      let factura = { proveedor: null, concepto: null, total: null, fecha: null, es_factura: false };
+      try { if (m) factura = { ...factura, ...JSON.parse(m[0]) }; } catch { /* sin datos */ }
+      return json({ factura, usadas: usadas + 1 });
+    }
     if (b.modo === "ticket") {
       const img = String(b.imagen || "");
       if (!img || img.length > 1_500_000) return json({ error: "imagen" }, 400);
@@ -120,7 +160,7 @@ Deno.serve(async (req) => {
     const pregunta = String(b.pregunta || "").slice(0, 300).trim();
     if (!pregunta) return json({ error: "pregunta" }, 400);
     const datos = await resumen(sb, uid);
-    const sistema = `Eres el asistente de la app de Transportes del Valle, una empresa de transporte de Puebla. Le hablas al dueño.
+    const sistema = `Eres el asistente de la app de Transportes del Valle, una empresa de transporte de Puebla. Le hablas al ${b.rol === "oficina" ? "personal de administración (Sofía Méndez)" : "dueño"}.${b.contexto ? ` Ahora está viendo la sección "${String(b.contexto).slice(0, 30)}" de la app; si la pregunta es ambigua, interprétala en ese contexto.` : ""}
 Responde en español de México, directo y breve: 2 a 4 líneas, con cifras concretas en pesos y unidades.
 Usa SOLO los datos de abajo. Si la pregunta no se puede contestar con ellos, dilo en una línea y sugiere qué sí puedes responder.
 Marca las cifras clave con **negritas**. No uses tablas ni listas largas. No inventes datos.

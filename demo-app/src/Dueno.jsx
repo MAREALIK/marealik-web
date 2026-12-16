@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import Ico from "./Iconos.jsx";
 const Mapa = lazy(() => import("./Mapa.jsx"));
-import Asistente from "./Asistente.jsx";
+import Asistente, { Pregunta } from "./Asistente.jsx";
 import { hora, pesos, num, fechaCorta, urlFoto, posicion } from "./datos.js";
 import { CHOFER } from "./sb.js";
 
@@ -24,7 +24,8 @@ export default function Dueno({ base, calc, capturas, nuevas }) {
         {sec === "unidades" && <Unidades calc={calc} />}
         {sec === "gastos" && <Gastos calc={calc} base={base} />}
         {sec === "avance" && <Avance base={base} calc={calc} />}
-        {sec === "asistente" && <Asistente calc={calc} base={base} />}
+        {sec === "asistente" && <Asistente calc={calc} base={base} contexto="asistente" />}
+        {sec !== "asistente" && <Pregunta calc={calc} base={base} contexto={sec} />}
       </main>
       <nav className="inferior" aria-label="Secciones">{nav}</nav>
     </div>
@@ -39,11 +40,18 @@ function Foto({ path, className = "mini", alt = "" }) {
 
 const TIPO = { entrada: ["Entrada con selfie", "selfie"], salida: ["Salida", "salida"], inicio_viaje: ["Inició viaje · Unidad 14", "ruta"], fin_viaje: ["Entrega registrada", "entrega"], ticket: ["Ticket de diesel · Unidad 14", "ticket"] };
 
-function Feed({ capturas, nuevas }) {
-  if (!capturas.length) return <p className="vacio">Aún no hay capturas de hoy. Cambia a <b>Chofer</b> arriba, registra la entrada de Luis Herrera y regresa: aparece aquí al instante.</p>;
+function Feed({ capturas, oficina = [], nuevas }) {
+  if (!capturas.length && !oficina.length) return <p className="vacio">Aún no hay capturas de hoy. Cambia a <b>Chofer</b> u <b>Oficina</b> arriba, registra algo y regresa: aparece aquí al instante.</p>;
+  const eventos = [...capturas.map(c => ({ ...c, k: "c" })), ...oficina.map(g => ({ ...g, k: "o" }))].sort((a, b) => new Date(b.creado) - new Date(a.creado));
   return (
     <div className="feed">
-      {capturas.slice(0, 6).map(c => (
+      {eventos.slice(0, 8).map(c => c.k === "o" ? (
+        <div key={c.id} className={"evento" + (nuevas.has(c.id) ? " nuevo" : "")}>
+          {c.foto_path ? <Foto path={c.foto_path} /> : <span className="mini" style={{ display: "grid", placeItems: "center", color: "var(--cielo)" }}><Ico n="gastos" /></span>}
+          <p><strong>Gasto de oficina · {c.area}</strong>Sofía Méndez · {c.concepto} · {pesos(c.monto)}{c.factura ? "" : " · sin factura"}</p>
+          <time>{hora(c.creado)}</time>
+        </div>
+      ) : (
         <div key={c.id} className={"evento" + (nuevas.has(c.id) ? " nuevo" : "")}>
           <Foto path={c.foto_path} />
           <p><strong>{TIPO[c.tipo][0]}</strong>Luis Herrera{c.datos?.total ? ` · ${pesos(c.datos.total)}` : ""}{c.lat ? ` · ${c.lat.toFixed(3)}, ${c.lng.toFixed(3)}` : ""}</p>
@@ -82,7 +90,7 @@ function Inicio({ base, calc, capturas, nuevas, ir }) {
         <div className="kpi cristal"><p>Avance del mes</p><strong>+{num(calc.sobrePlan, 0)}%</strong><span className="sub"><b>sobre lo planeado</b></span></div>
       </div>
       <div className="rejilla">
-        <section className="tarjeta cristal"><div className="cab"><h2>Lo que capturó tu equipo hoy</h2><span>en tiempo real</span></div><Feed capturas={calc.deHoy} nuevas={nuevas} /></section>
+        <section className="tarjeta cristal"><div className="cab"><h2>Lo que capturó tu equipo hoy</h2><span>en tiempo real</span></div><Feed capturas={calc.deHoy} oficina={calc.ofiHoy} nuevas={nuevas} /></section>
         <section className="tarjeta cristal"><div className="cab"><h2>Necesita tu atención</h2></div>
           <div>{calc.alertas.map((a, i) => <p key={i} className="alerta" style={{ "--c": a.c === "rojo" ? "var(--rojo)" : a.c === "ambar" ? "var(--ambar)" : "var(--verde)" }}>{a.t}<span>{a.d}</span></p>)}</div>
         </section>
@@ -164,7 +172,8 @@ function Gastos({ calc, base }) {
   const orden = Object.entries(calc.areas).sort((a, b) => b[1] - a[1]);
   const R = 70, C = 2 * Math.PI * R; let acc = 0;
   const tickets = calc.tickets.map(t => ({ id: t.id, fecha: t.creado, area: "Combustible", concepto: "Ticket de diesel · Unidad 14 (chofer)", monto: +t.datos?.total || 0, nuevo: true }));
-  const recientes = [...tickets, ...base.gastos.slice(0, 12)];
+  const ofi = calc.oficina.map(g => ({ id: g.id, fecha: g.fecha, area: g.area, concepto: `${g.concepto} (oficina${g.factura ? "" : ", sin factura"})`, monto: +g.monto, nuevo: true }));
+  const recientes = [...ofi, ...tickets, ...base.gastos.slice(0, 12)];
   return (
     <>
       <div className="titulo-sec"><div><h1 className="prompt">¿En qué se va mi dinero?</h1><p>Últimos 30 días contra el presupuesto de cada área.</p></div></div>

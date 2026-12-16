@@ -31,6 +31,12 @@ export async function cargarBase() {
     reparaciones: rep.data, gastos: gas.data, presupuestos: pres.data, metas: metas.data, hitos: hitos.data, avance: avance.data };
 }
 
+export async function cargarOficina() {
+  const { data, error } = await sb.from("gastos_oficina").select("*").order("creado", { ascending: false }).limit(100);
+  if (error) throw error;
+  return data;
+}
+
 export async function cargarCapturas() {
   const { data, error } = await sb.from("capturas").select("*").order("creado", { ascending: false }).limit(50);
   if (error) throw error;
@@ -47,7 +53,7 @@ export async function urlFoto(path) {
 }
 
 /* Une los datos base con lo que capturó este visitante como chofer */
-export function calcular(base, capturas) {
+export function calcular(base, capturas, oficina = []) {
   const hoy = base.hoy;
   const deHoy = capturas.filter(c => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(c.creado)) === hoy);
   const entrada = [...deHoy].reverse().find(c => c.tipo === "entrada");
@@ -94,6 +100,7 @@ export function calcular(base, capturas) {
   // Gastos (30 días) con combustible incluido
   const areas = {};
   base.gastos.forEach(g => { areas[g.area] = (areas[g.area] || 0) + +g.monto; });
+  oficina.forEach(g => { areas[g.area] = (areas[g.area] || 0) + +g.monto; });
   areas["Combustible"] = unidades.reduce((s, u) => s + u.diesel30, 0);
   const presup = Object.fromEntries(base.presupuestos.map(p => [p.area, +p.mensual]));
   presup["Combustible"] = 1450000;
@@ -114,7 +121,11 @@ export function calcular(base, capturas) {
   if (retardos) alertas.push({ c: "ambar", t: `${retardos} retardos hoy`, d: "personal" });
   base.hitos.filter(h => h.hecho).slice(-1).forEach(h => alertas.push({ c: "verde", t: h.nombre, d: "hito cumplido" }));
 
-  return { filas, presentes, faltas, retardos, total: base.empleados.length, unidades, areas, presup, totalGastos, sobrePlan,
+  const admin30 = areas["Administración"] || 0;
+  const ofiHoy = oficina.filter(g => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(g.creado)) === hoy);
+  const sinFactura = oficina.filter(g => !g.factura);
+  if (sinFactura.length) alertas.push({ c: "ambar", t: `${sinFactura.length} gasto${sinFactura.length > 1 ? "s" : ""} de oficina sin factura`, d: "administración" });
+  return { oficina, ofiHoy, admin30, sinFactura, filas, presentes, faltas, retardos, total: base.empleados.length, unidades, areas, presup, totalGastos, sobrePlan,
     alertas, deHoy, entrada, salida, inicio, fin, tickets, enRuta: unidades.filter(u => u.estado === "en ruta").length };
 }
 
