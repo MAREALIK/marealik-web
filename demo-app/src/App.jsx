@@ -8,8 +8,18 @@ import Ico from "./Iconos.jsx";
 const guarda = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 const lee = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 
+// Modo equipo: entrar con /demo/?equipo para probar sin registrarse como prospecto
+const esEquipo = (() => {
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.has("equipo")) localStorage.setItem("demo-equipo", "1");
+    if (q.has("salir-equipo")) localStorage.removeItem("demo-equipo");
+    return localStorage.getItem("demo-equipo") === "1";
+  } catch (e) { return false; }
+})();
+
 function Entrada({ alEntrar }) {
-  const [f, setF] = useState({ nombre: "", whatsapp: "", empresa: "" });
+  const [f, setF] = useState({ nombre: esEquipo ? "Equipo MAREALIK" : "", whatsapp: "", empresa: "" });
   const [err, setErr] = useState({});
   const [estado, setEstado] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -18,12 +28,12 @@ function Entrada({ alEntrar }) {
     const tel = f.whatsapp.replace(/[^\d+]/g, "");
     const er = {};
     if (f.nombre.trim().length < 2) er.nombre = "Escribe tu nombre.";
-    if (tel.replace("+", "").length < 10) er.whatsapp = "Escribe tu WhatsApp a 10 dígitos.";
+    if (!esEquipo && tel.replace("+", "").length < 10) er.whatsapp = "Escribe tu WhatsApp a 10 dígitos.";
     setErr(er); if (Object.keys(er).length) return;
     setEnviando(true); setEstado("");
     try {
       // Avisa a MAREALIK que alguien entró a la demo (no detiene la entrada si falla)
-      fetch(WEB_URL + "/rest/v1/prospectos", { method: "POST", headers: { "Content-Type": "application/json", apikey: WEB_KEY, Prefer: "return=minimal" },
+      if (!esEquipo) fetch(WEB_URL + "/rest/v1/prospectos", { method: "POST", headers: { "Content-Type": "application/json", apikey: WEB_KEY, Prefer: "return=minimal" },
         body: JSON.stringify({ nombre: f.nombre.trim(), empresa: f.empresa.trim() || "Sin empresa (demo)", whatsapp: tel, que_controlar: "Entró a la demo de Transportes del Valle.", origen: "demo" }) }).catch(() => {});
       const { error } = await sb.auth.signInAnonymously({ options: { data: { nombre: f.nombre.trim() } } });
       if (error) throw error;
@@ -40,10 +50,11 @@ function Entrada({ alEntrar }) {
         <img className="logo" src="/img/logo-oscuro.svg" alt="MAREALIK Systems" />
         <p className="prompt mono" style={{ fontSize: 13 }}>demo en vivo</p>
         <h1>Transportes del Valle</h1>
+        {esEquipo && <p className="ia-leyo"><b>~&gt; modo equipo</b> Entras sin registrarte como prospecto y no te llega aviso.</p>}
         <p className="tenue">Una empresa de ejemplo con 50 empleados y 14 unidades. Úsala como dueño y como chofer: lo que captures en el celular del chofer aparece al instante en el panel del dueño.</p>
         <div className="campo"><label htmlFor="e-nombre">Tu nombre</label><input id="e-nombre" autoComplete="name" value={f.nombre} onChange={e => setF({ ...f, nombre: e.target.value })} aria-invalid={!!err.nombre} />{err.nombre && <span className="error">{err.nombre}</span>}</div>
-        <div className="campo"><label htmlFor="e-wa">WhatsApp</label><input id="e-wa" type="tel" inputMode="tel" autoComplete="tel" placeholder="222 123 4567" value={f.whatsapp} onChange={e => setF({ ...f, whatsapp: e.target.value })} aria-invalid={!!err.whatsapp} />{err.whatsapp && <span className="error">{err.whatsapp}</span>}</div>
-        <div className="campo"><label htmlFor="e-emp">Tu empresa (opcional)</label><input id="e-emp" autoComplete="organization" value={f.empresa} onChange={e => setF({ ...f, empresa: e.target.value })} /></div>
+        {!esEquipo && <div className="campo"><label htmlFor="e-wa">WhatsApp</label><input id="e-wa" type="tel" inputMode="tel" autoComplete="tel" placeholder="222 123 4567" value={f.whatsapp} onChange={e => setF({ ...f, whatsapp: e.target.value })} aria-invalid={!!err.whatsapp} />{err.whatsapp && <span className="error">{err.whatsapp}</span>}</div>}
+        {!esEquipo && <div className="campo"><label htmlFor="e-emp">Tu empresa (opcional)</label><input id="e-emp" autoComplete="organization" value={f.empresa} onChange={e => setF({ ...f, empresa: e.target.value })} /></div>}
         <button className="btn lleno" type="submit" disabled={enviando}>{enviando ? "Abriendo la demo…" : "Entrar a la demo"}</button>
         {estado && <p className="aviso-error" role="alert">{estado}</p>}
         <p className="tenue" style={{ fontSize: 12 }}>Todos los datos son de ejemplo. Al entrar aceptas nuestro <a href="/aviso-de-privacidad.html">aviso de privacidad</a>.</p>
@@ -99,7 +110,7 @@ export default function App() {
       <header className="barra">
         <a className="marca" href="/" aria-label="MAREALIK Systems"><img src="/img/icono.png" alt="" width="22" height="22" /></a>
         <span className="empresa">Transportes del Valle</span>
-        <span className="chip-demo">DEMO</span>
+        <span className="chip-demo">{esEquipo ? "EQUIPO" : "DEMO"}</span>
         <Selector rol={rol} cambia={cambiaRol} />
       </header>
       {rol === "dueno"
