@@ -2,7 +2,7 @@
    Para activarla solo pega tu ID de medición (empieza con "G-") en GA_ID.
    Mientras GA_ID esté vacío no se carga nada ni aparece el aviso. */
 (function () {
-  var GA_ID = ""; // Ej. "G-AB12CD34EF"
+  var GA_ID = "G-15BVL5N7YW";
   var CLAVE = "marealik-cookies"; // "si" | "no"
 
   // Cualquier parte del sitio puede llamar medir("evento", {datos}); si no hay permiso, no hace nada.
