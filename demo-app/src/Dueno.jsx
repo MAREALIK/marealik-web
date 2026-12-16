@@ -4,7 +4,7 @@ const Mapa = lazy(() => import("./Mapa.jsx"));
 import Asistente, { Pregunta } from "./Asistente.jsx";
 import { hora, pesos, num, fechaCorta, urlFoto, posicion } from "./datos.js";
 import { CHOFER } from "./sb.js";
-import { Exportar, VidaReal, Quiero, AppAviso } from "./Extras.jsx";
+import { Exportar, VidaReal, Quiero, AppAviso, BotonWA } from "./Extras.jsx";
 
 const SECCIONES = [
   ["inicio", "Inicio"], ["personal", "Personal"], ["unidades", "Unidades"], ["gastos", "Gastos"], ["avance", "Avance"], ["asistente", "Asistente"]
@@ -18,7 +18,7 @@ export default function Dueno({ base, calc, cob, capturas, nuevas, verTour }) {
   ));
   return (
     <div className="dueno">
-      <nav className="lateral" aria-label="Secciones">{nav}<div className="extra-lat"><Quiero /><AppAviso /><button className="ver-tour" onClick={verTour}>Ver el recorrido otra vez</button></div><p className="pie-lat">Datos de ejemplo · se reinician cada noche</p></nav>
+      <nav className="lateral" aria-label="Secciones">{nav}<div className="extra-lat"><Quiero /><BotonWA texto="WhatsApp" origen="demo-lateral" /><AppAviso /><button className="ver-tour" onClick={verTour}>Ver el recorrido otra vez</button></div><p className="pie-lat">Datos de ejemplo · se reinician cada noche</p></nav>
       <main className="contenido" key={sec}>
         {sec === "inicio" && <Inicio base={base} calc={calc} cob={cob} capturas={capturas} nuevas={nuevas} ir={ir} />}
         {sec === "personal" && <Personal base={base} calc={calc} />}
@@ -26,7 +26,7 @@ export default function Dueno({ base, calc, cob, capturas, nuevas, verTour }) {
         {sec === "gastos" && <Gastos calc={calc} base={base} />}
         {sec === "avance" && <Avance base={base} calc={calc} />}
         {sec === "asistente" && <Asistente calc={calc} base={base} cob={cob} contexto="asistente" />}
-        <div className="pie-seccion solo-cel"><Quiero /><AppAviso /><button className="ver-tour" onClick={verTour}>Ver el recorrido</button></div>
+        <div className="pie-seccion solo-cel"><Quiero /><BotonWA texto="WhatsApp" origen="demo-pie" /><AppAviso /><button className="ver-tour" onClick={verTour}>Ver el recorrido</button></div>
         {sec !== "asistente" && <Pregunta calc={calc} base={base} cob={cob} contexto={sec} />}
       </main>
       <nav className="inferior" aria-label="Secciones">{nav}</nav>

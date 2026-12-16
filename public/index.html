@@ -8,7 +8,17 @@
 <meta name="theme-color" content="#040B1A">
 <meta property="og:title" content="MAREALIK Systems · Software a la medida de tu empresa">
 <meta property="og:description" content="Ve todo lo que pasa en tu empresa desde tu celular, aunque no estés.">
-<meta property="og:image" content="img/poster-169.jpg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://marealik-web.marealiksystems.workers.dev/">
+<meta property="og:site_name" content="MAREALIK Systems">
+<meta property="og:locale" content="es_MX">
+<meta property="og:image" content="https://marealik-web.marealiksystems.workers.dev/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MAREALIK Systems: ve todo lo que pasa en tu empresa desde tu celular">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://marealik-web.marealiksystems.workers.dev/img/og.jpg">
+<script src="/js/medicion.js" defer></script>
 <link rel="icon" type="image/png" href="img/icono.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -545,6 +555,14 @@ p{margin:0}
 .estado-form.mal{color:#FF8DA1}
 .enviado{position:absolute;inset:0;border-radius:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:32px;background:rgba(7,23,51,.96);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
 .enviado.si{opacity:1;visibility:visible}
+.wa-flotante{position:fixed;right:clamp(14px,2.4vw,28px);bottom:clamp(14px,2.4vw,28px);z-index:60;display:flex;align-items:center;gap:10px;padding:14px;border-radius:999px;background:#1FAF61;color:#fff;text-decoration:none;font:600 15px var(--texto);box-shadow:0 14px 34px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.12) inset;transition:transform .25s var(--curva),box-shadow .25s,opacity .3s}
+.wa-flotante:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.2) inset}
+.wa-flotante .ico{width:24px;height:24px;stroke-width:1.8}
+.wa-flotante span{padding-right:4px}
+body.menu-abierto .wa-flotante{opacity:0;pointer-events:none}
+@media (max-width:700px){.wa-flotante span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.boton-wa{border-color:rgba(31,175,97,.6)}
+.boton-wa .ico{color:#3DDC84}
 .enviado svg{width:86px;height:86px}
 .enviado circle{fill:none;stroke:var(--turquesa);stroke-width:2;stroke-dasharray:240;stroke-dashoffset:240}
 .enviado path{fill:none;stroke:var(--turquesa);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60}
@@ -1145,6 +1163,7 @@ p{margin:0}
         <h2 id="t-cierre">Tu empresa merece su propio software.</h2>
         <p class="lead">Cuéntanos qué quieres controlar y en 72 horas te enseñamos una muestra con los datos de tu empresa.</p>
         <div class="acciones">
+          <a class="boton boton-wa js-wa" href="#contacto" data-origen="contacto"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg>Escríbenos por WhatsApp</a>
           <a class="boton js-correo" href="#contacto">Prefiero mandar un correo</a>
         </div>
       </div>
@@ -1173,23 +1192,30 @@ p{margin:0}
   </section>
 </main>
 
+<a class="wa-flotante js-wa" href="#contacto" data-origen="flotante" aria-label="Escríbenos por WhatsApp"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg><span>WhatsApp</span></a>
+
 <footer class="pie">
   <div class="envoltura">
     <img src="img/logo-oscuro.svg" alt="MAREALIK Systems" width="146" height="26">
-    <p>Software a la medida para empresas en todo México · <a href="aviso-de-privacidad.html">Aviso de privacidad</a></p>
+    <p>Software a la medida para empresas en todo México · <a class="js-wa" href="#contacto" data-origen="pie">WhatsApp</a> · <a href="aviso-de-privacidad.html">Aviso de privacidad</a></p>
     <p>© <span id="anio"></span> MAREALIK Systems</p>
   </div>
 </footer>
 
 <script>
 /* ===== Datos de contacto: cámbialos aquí ===== */
-const WHATSAPP = "";            // Ej. "5212221234567" (52 + 1 + 10 dígitos). Vacío = usa el correo.
+const WHATSAPP = "522225491050"; // 52 + 10 dígitos. No se muestra en la página.
 const CORREO = "marealiksystems@gmail.com";
-const MENSAJE = "Hola, vi la página de MAREALIK Systems y quiero una muestra del software para mi empresa.";
+const MENSAJE = "Hola, vi MAREALIK Systems y me interesa un sistema para mi empresa.";
 
 const enlaceWA = WHATSAPP ? "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(MENSAJE) : null;
 const enlaceCorreo = "mailto:" + CORREO + "?subject=" + encodeURIComponent("Quiero una muestra de software") + "&body=" + encodeURIComponent(MENSAJE);
-document.querySelectorAll(".js-whatsapp").forEach(a => { a.href = enlaceWA || enlaceCorreo; if (enlaceWA) { a.target = "_blank"; a.rel = "noopener"; } });
+// "Pide tu muestra" lleva al formulario; los botones de WhatsApp abren el chat con el mensaje ya escrito
+document.querySelectorAll(".js-wa").forEach(a => {
+  a.href = enlaceWA || enlaceCorreo; if (enlaceWA) { a.target = "_blank"; a.rel = "noopener"; }
+  a.addEventListener("click", () => window.medir && medir("clic_whatsapp", { origen: a.dataset.origen || "pagina" }));
+});
+document.querySelectorAll('a[href="/demo/"]').forEach(a => a.addEventListener("click", () => window.medir && medir("entrar_demo")));
 document.querySelectorAll(".js-correo").forEach(a => { a.href = enlaceCorreo; });
 document.getElementById("anio").textContent = new Date().getFullYear();
 
@@ -1500,7 +1526,7 @@ form.addEventListener("submit", async (ev) => {
     const r = await fetch(SUPABASE_URL + "/rest/v1/prospectos", { method: "POST",
       headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Prefer: "return=minimal" }, body: JSON.stringify(datos) });
     if (!r.ok) throw new Error(r.status);
-    const listo = document.getElementById("f-enviado"); listo.classList.add("si"); listo.setAttribute("aria-hidden", "false");
+    const listo = document.getElementById("f-enviado"); window.medir && medir("generate_lead", { origen: "formulario" }); listo.classList.add("si"); listo.setAttribute("aria-hidden", "false");
     estado.textContent = "Recibido. Te escribimos por WhatsApp el mismo día hábil.";
     form.reset();
   } catch (e) {

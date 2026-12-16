@@ -3,7 +3,7 @@ import Ico from "./Iconos.jsx";
 import { Pregunta } from "./Asistente.jsx";
 import Cobranza from "./Cobranza.jsx";
 import Documentos from "./Documentos.jsx";
-import { Exportar, Quiero, AppAviso, registraUso } from "./Extras.jsx";
+import { Exportar, Quiero, AppAviso, registraUso, BotonWA } from "./Extras.jsx";
 import { sb } from "./sb.js";
 import { pesos, fechaCorta, hoyMX } from "./datos.js";
 
@@ -137,7 +137,7 @@ export default function Oficina({ base, calc, cob, alGuardar, alBorrar, alPagar 
             </tr>))}</tbody></table></div>
       </section>
       </>}
-      <div className="pie-seccion"><Quiero /><AppAviso /></div>
+      <div className="pie-seccion"><Quiero /><BotonWA texto="WhatsApp" origen="demo-pie" /><AppAviso /></div>
       <Pregunta calc={calc} base={base} cob={cob} contexto="oficina" rol="oficina" />
     </main>
   );

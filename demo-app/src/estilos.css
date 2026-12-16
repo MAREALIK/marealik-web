@@ -398,3 +398,10 @@ button.kpi:hover{border-color:rgba(0,209,193,.5)}
 .ver-tour:hover{color:var(--blanco)}
 .solo-cel{display:none}
 @media (max-width:860px){.solo-cel{display:flex}}
+
+.wa-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid rgba(31,175,97,.55);color:#E8F1FF;text-decoration:none;font-size:13px;font-weight:600;background:rgba(31,175,97,.08)}
+.wa-btn:hover{background:rgba(31,175,97,.18)}
+.wa-btn svg{color:#3DDC84}
+.extra-lat .wa-btn{justify-content:center}
+.o-wa{margin:12px 0 0;font-size:13px;color:var(--gris);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.acciones-q{display:flex;flex-wrap:wrap;gap:10px;align-items:center}

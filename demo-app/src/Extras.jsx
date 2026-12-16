@@ -95,6 +95,13 @@ export function VidaReal({ compacto = false }) {
   );
 }
 
+/* WhatsApp de MAREALIK: el número no se muestra, solo abre el chat con el mensaje escrito */
+export const ENLACE_WA = "https://wa.me/522225491050?text=" + encodeURIComponent("Hola, vi la demo de MAREALIK Systems y me interesa un sistema para mi empresa.");
+const medir = (e, d) => { try { window.medir && window.medir(e, d); } catch (x) {} };
+export function BotonWA({ clase = "", texto = "Escríbenos por WhatsApp", origen = "demo" }) {
+  return <a className={"wa-btn " + clase} href={ENLACE_WA} target="_blank" rel="noopener" onClick={() => medir("clic_whatsapp", { origen })}><Ico n="chat" style={{ width: 15, height: 15 }} />{texto}</a>;
+}
+
 /* "Quiero esto para mi empresa": discreto, abre un formulario corto */
 export function Quiero({ clase = "" }) {
   const [abierto, setAbierto] = useState(false);
@@ -117,16 +124,16 @@ export function Quiero({ clase = "" }) {
           body: JSON.stringify({ nombre: lee("demo-nombre") || "Visitante de la demo", empresa: f.empresa.trim() || "Sin empresa (demo)", whatsapp: tel, que_controlar: f.que.trim().slice(0, 1900) || null, origen: "demo-quiero" }) });
         if (!r.ok) throw new Error("no");
       }
-      setEstado("ok");
+      setEstado("ok"); medir("generate_lead", { origen: "demo-quiero" });
     } catch (e2) { setEstado("No se pudo enviar. Escríbenos a marealiksystems@gmail.com"); }
     setEnviando(false);
   };
   return (
     <>
-      <button className={"quiero-btn " + clase} onClick={abrir}><Ico n="asistente" style={{ width: 15, height: 15 }} />Quiero esto para mi empresa</button>
+      <button className={"quiero-btn " + clase} onClick={() => { abrir(); medir("abrir_quiero"); }}><Ico n="asistente" style={{ width: 15, height: 15 }} />Quiero esto para mi empresa</button>
       {abierto && <Modal titulo="Un sistema así para tu empresa" alCerrar={() => setAbierto(false)}>
         {estado === "ok" ? (
-          <div className="listo-q"><p className="prompt mono">solicitud recibida</p><h3>Te escribimos por WhatsApp el mismo día hábil.</h3><p className="tenue">Te armamos una muestra con los datos de tu empresa en 72 horas.{esEquipo() ? " (Modo equipo: no se envió nada.)" : ""}</p><button className="btn lleno" onClick={() => setAbierto(false)}>Seguir probando la demo</button></div>
+          <div className="listo-q"><p className="prompt mono">solicitud recibida</p><h3>Te escribimos por WhatsApp el mismo día hábil.</h3><p className="tenue">Te armamos una muestra con los datos de tu empresa en 72 horas.{esEquipo() ? " (Modo equipo: no se envió nada.)" : ""}</p><div className="acciones-q"><button className="btn lleno" onClick={() => setAbierto(false)}>Seguir probando la demo</button><BotonWA texto="O escríbenos ya por WhatsApp" origen="demo-quiero-listo" /></div></div>
         ) : (
           <form onSubmit={enviar} className="form-q" noValidate>
             <p className="tenue">Lo construimos a la medida de cómo trabaja tu empresa. Cuéntanos qué te gustaría controlar.</p>
@@ -135,6 +142,7 @@ export function Quiero({ clase = "" }) {
             <div className="campo"><label htmlFor="q-que">¿Qué quieres controlar?</label><textarea id="q-que" rows="4" value={f.que} onChange={e => setF({ ...f, que: e.target.value })} /></div>
             {estado && <p className="aviso-error" role="alert">{estado}</p>}
             <button className="btn lleno" type="submit" disabled={enviando}>{enviando ? "Enviando…" : "Quiero mi muestra"}</button>
+            <p className="o-wa">¿Prefieres platicarlo? <BotonWA texto="Escríbenos por WhatsApp" origen="demo-quiero" /></p>
           </form>
         )}
       </Modal>}
