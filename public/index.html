@@ -515,6 +515,7 @@ p{margin:0}
 .plan .sello-plan{position:absolute;top:-12px;left:clamp(26px,3vw,38px);font:500 12px var(--mono);color:var(--noche);background:var(--turquesa);padding:4px 10px;border-radius:99px}
 .plan .cifra .hasta{font-size:.55em;color:var(--niebla);letter-spacing:-.02em;white-space:nowrap}
 .plan .mes .dia{display:block;margin-top:4px;font:400 13px var(--mono);color:var(--gris)}
+.plan .opc{display:inline-block;font:500 12px var(--mono);color:var(--cielo);border:1px solid rgba(110,193,255,.4);border-radius:99px;padding:2px 9px;margin-right:6px;vertical-align:2px}
 .nota-precios{margin-top:22px;font-size:14px;color:var(--gris);max-width:80ch}
 @media (max-width:960px){.precios{grid-template-columns:1fr}}
 
@@ -1111,14 +1112,14 @@ body.menu-abierto .wa-flotante{opacity:0;pointer-events:none}
       <div class="cabeza">
         <p class="etiqueta">precios</p>
         <h2 id="t-precios">Empieza con lo que más te duele</h2>
-        <p class="lead">Pagas una vez la construcción y una mensualidad que incluye hosting, respaldos, soporte y cambios. Cada sistema se cotiza por empresa.</p>
+        <p class="lead">Pagas una vez la construcción y el sistema es tuyo. La mensualidad es opcional. Cada sistema se cotiza por empresa.</p>
       </div>
       <div class="precios">
         <article class="plan cristal revela">
           <h3>Arranque</h3>
           <p class="para">Un módulo para resolver el problema más urgente.</p>
           <p class="cifra"><small>Construcción</small>$4,900 <span class="hasta">a $11,900</span></p>
-          <p class="mes">+ <b>$990 a $1,900</b> al mes<span class="dia">desde $33 al día</span></p>
+          <p class="mes"><span class="opc">Opcional</span> mantenimiento y soporte: <b>$990 a $1,900</b> al mes<span class="dia">desde $33 al día</span></p>
           <ul><li>1 módulo, por ejemplo asistencia o gastos</li><li>Panel del dueño</li><li>App para tu equipo</li><li>Documentos en PDF básicos</li><li>Soporte por WhatsApp</li></ul>
           <a class="boton js-prellena" href="#contacto" data-origen="plan-arranque" data-texto="Me interesa el paquete Arranque.">Cotizar Arranque</a>
         </article>
@@ -1127,7 +1128,7 @@ body.menu-abierto .wa-flotante{opacity:0;pointer-events:none}
           <h3>Control Operativo</h3>
           <p class="para">Para controlar tu operación del día a día.</p>
           <p class="cifra"><small>Construcción</small>$12,900 <span class="hasta">a $21,900</span></p>
-          <p class="mes">+ <b>$1,990 a $4,900</b> al mes<span class="dia">desde $66 al día</span></p>
+          <p class="mes"><span class="opc">Opcional</span> mantenimiento y soporte: <b>$1,990 a $4,900</b> al mes<span class="dia">desde $66 al día</span></p>
           <ul><li>2 a 4 módulos conectados</li><li>Panel del dueño con alertas</li><li>Documentos en PDF automáticos</li><li>Resumen diario</li><li>Soporte por WhatsApp</li></ul>
           <a class="boton boton-lleno js-prellena" href="#contacto" data-origen="plan-control" data-texto="Me interesa el paquete Control Operativo.">Cotizar Control Operativo</a>
         </article>
@@ -1135,12 +1136,12 @@ body.menu-abierto .wa-flotante{opacity:0;pointer-events:none}
           <h3>Sistema Completo</h3>
           <p class="para">Para operar toda tu empresa desde tu celular.</p>
           <p class="cifra"><small>Construcción desde</small>$24,900</p>
-          <p class="mes">+ desde <b>$4,900</b> al mes<span class="dia">desde $163 al día</span></p>
+          <p class="mes"><span class="opc">Opcional</span> mantenimiento y soporte: desde <b>$4,900</b> al mes<span class="dia">desde $163 al día</span></p>
           <ul><li>5 módulos o más</li><li>Asistente con IA que conoce tus datos</li><li>Integraciones: WhatsApp, facturación, GPS</li><li>App instalable en el celular</li><li>Varias sucursales o empresas</li></ul>
           <a class="boton js-prellena" href="#contacto" data-origen="plan-completo" data-texto="Me interesa el paquete Sistema Completo.">Cotizar Sistema Completo</a>
         </article>
       </div>
-      <p class="nota-precios">Precios en pesos mexicanos. La construcción se paga 50% al iniciar, 30% al entregar la versión de prueba y 20% al arrancar. La mensualidad incluye hosting, respaldos, soporte y una bolsa de horas de cambios. El precio exacto se define después del diagnóstico, según lo que necesite tu empresa.</p>
+      <p class="nota-precios">Precios en pesos mexicanos. La construcción se paga 50% al iniciar, 30% al entregar la versión de prueba y 20% al arrancar, e incluye una semana de ajustes después del arranque. La mensualidad es opcional: cubre hosting, respaldos, soporte por WhatsApp y cambios. Sin mensualidad, el sistema sigue funcionando en cuentas a tu nombre y los cambios ligeros se cobran aparte, desde $290. El precio exacto se define después del diagnóstico.</p>
     </div>
   </section>
 
@@ -1186,8 +1187,8 @@ body.menu-abierto .wa-flotante{opacity:0;pointer-events:none}
         <p class="lead">¿Tienes otra duda? Escríbenos y te contestamos el mismo día.</p>
       </div>
       <div class="faq">
-        <details><summary>¿Cuánto cuesta?</summary><p>Depende de los módulos que necesites. Los paquetes van desde $4,900 de construcción y $990 al mes (mira la sección de <a href="#precios">precios</a>). Se paga una vez la construcción y una mensualidad que incluye hosting, respaldos, soporte y cambios. Después del diagnóstico te mandamos una propuesta de una página con el precio cerrado.</p></details>
-        <details><summary>¿Y si después quiero cambiar algo o agregar un módulo?</summary><p>Se puede en cualquier momento. La mensualidad incluye una bolsa de horas de cambios, y los módulos nuevos se cotizan aparte. Tu software crece contigo.</p></details>
+        <details><summary>¿Cuánto cuesta?</summary><p>Depende de los módulos que necesites. Los paquetes van desde $4,900 de construcción, y la mensualidad opcional desde $990 (mira la sección de <a href="#precios">precios</a>). La mensualidad es opcional e incluye hosting, respaldos, soporte y cambios. Después del diagnóstico te mandamos una propuesta de una página con el precio cerrado.</p></details>
+        <details><summary>¿Y si después quiero cambiar algo o agregar un módulo?</summary><p>Se puede en cualquier momento. La construcción incluye una semana de ajustes después del arranque. Después, los cambios entran en la mensualidad, o los cambios ligeros se cobran aparte desde $290, y los módulos nuevos se cotizan aparte. Tu software crece contigo.</p></details>
         <details><summary>¿Hay que instalar algo?</summary><p>No. La app se abre desde el navegador y se agrega a la pantalla de inicio del celular como cualquier app. Funciona en Android, iPhone y computadora.</p></details>
         <details><summary>¿Funciona donde no hay señal?</summary><p>Sí. Lo que se captura sin internet se guarda en el celular y se sube solo cuando vuelve la señal.</p></details>
         <details><summary>¿Mis datos son míos?</summary><p>Sí. El sistema y sus cuentas quedan a nombre de tu empresa. Cada persona ve solo lo que le toca según su rol.</p></details>
