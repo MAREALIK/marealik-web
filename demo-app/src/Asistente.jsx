@@ -43,7 +43,7 @@ function preparadas(calc, base, contexto, cob) {
   };
   const por = {
     inicio: ["tarde", "debe", "mant", "plan", "cambiar"], personal: ["tarde", "faltas", "mes"], unidades: ["km", "cambiar", "taller", "diesel"],
-    gastos: ["area", "pasados", "mant", "admin"], avance: ["plan", "meta", "hitos"], asistente: ["tarde", "mant", "km", "plan", "cambiar"],
+    gastos: ["area", "pasados", "mant", "admin"], avance: ["plan", "meta", "hitos"], asistente: ["tarde", "debe", "mant", "km", "plan", "cambiar"],
     oficina: ["debe", "admin", "prov", "factura"]
   };
   return (por[contexto] || por.inicio).map(k => P[k]).filter(Boolean);
