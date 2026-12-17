@@ -28,6 +28,7 @@ const PASOS_TOUR = [
   { sel: null, t: "Bienvenido a Kaiyō", d: "Un restaurante de ejemplo de sushi y ramen con 2 sucursales en Puebla. Los pedidos del día van entrando solos, y el inventario baja con cada platillo." },
   { sel: ".rol", t: "Cuatro puntos de vista", d: "Dueño ve todo. Gerente revisa temperaturas, pedidos y corte. Cocina recibe proveedores y registra merma. Mesero toma pedidos." },
   { sel: ".resumen-ia", t: "Tu restaurante en un párrafo", d: "El asistente te dice cuánto llevas vendido, qué se está acabando y qué necesita tu atención." },
+  { sel: ".mapa-r", t: "Tus sucursales en el mapa", d: "La columna de luz crece con lo que vende cada sucursal. Toca una para entrar y ver sus mesas en 3D: gris libre, turquesa ocupada, amarillo esperando comida, rojo esperando la cuenta." },
   { sel: ".vida-real", t: "Pruébalo con tu celular", d: "Escanea el código, recibe el pedido del proveedor con una foto y mira cómo sube el inventario aquí al instante." },
   { sel: ".flotante", t: "Pregúntale lo que quieras", d: "¿Qué platillo me deja más? ¿Cuánto se perdió en merma? Contesta con los datos del restaurante." },
   { sel: ".quiero-btn", t: "¿Te gustó?", d: "Desde aquí pides un sistema así para tu restaurante. Te armamos una muestra con tu menú en 72 horas." }

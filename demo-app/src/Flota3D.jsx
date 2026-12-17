@@ -256,7 +256,12 @@ export default function Flota3D({ unidades, sel, alElegir, filtro = "todas", rel
       // la cámara sigue al camión elegido
       if (P.sel && !vuelo) {
         const c = camiones.find(x => x.userData.id === P.sel);
-        if (c) { v.copy(c.position).sub(controles.target).multiplyScalar(0.12); controles.target.add(v); camara.position.add(v); }
+        if (c) {
+          v.copy(c.position);
+          // en celular la ficha tapa la parte de abajo: deja el camión en la parte de arriba
+          if (W() < 620) { const h = camara.position.clone().sub(controles.target).setY(0); if (h.lengthSq()) v.add(h.normalize().multiplyScalar(dist * 0.3)); }
+          v.sub(controles.target).multiplyScalar(0.12); controles.target.add(v); camara.position.add(v);
+        }
       }
       controles.update();
       renderer.render(escena, camara);

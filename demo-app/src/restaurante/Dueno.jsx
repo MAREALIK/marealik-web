@@ -5,6 +5,7 @@ import { urlFoto } from "../datos.js";
 import { Exportar, VidaReal, Quiero, AppAviso, BotonWA, Modal } from "../Extras.jsx";
 import { hora, pesos, num, cant, COCINERO } from "./datos.js";
 import { preguntasR } from "./preguntas.js";
+import MapaPanel from "./MapaPanel.jsx";
 
 const SECCIONES = [["inicio", "Inicio", "inicio"], ["inventario", "Inventario", "inventario"], ["menu", "Menú", "menu"], ["sucursales", "Sucursales", "sucursal"], ["personal", "Personal", "personal"], ["asistente", "Asistente", "asistente"]];
 const NOMBRES = Object.fromEntries(SECCIONES.map(([a, b]) => [a, b]));
@@ -74,6 +75,7 @@ function Inicio({ base, calc, nuevas, ir }) {
         <button className="btn chico" onClick={() => ir("asistente")}><Ico n="asistente" style={{ width: 16, height: 16 }} />Pregúntale</button></div>
       <FiltroSuc suc={suc} setSuc={setSuc} />
       <div className="resumen-ia cristal"><span className="ia-ico"><Ico n="asistente" /></span><Escribe texto={texto} /></div>
+      <MapaPanel base={base} calc={calc} />
       <div className="kpis">
         <div className="kpi cristal vivo"><p>Ventas de hoy</p><strong>{pesos(ventas)}</strong><span className="sub">{tickets} cuentas</span></div>
         <div className="kpi cristal"><p>Ticket promedio</p><strong>{pesos(tickets ? ventas / tickets : 0)}</strong><span className="sub">por mesa</span></div>

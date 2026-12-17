@@ -463,6 +463,6 @@ button.kpi:hover{border-color:rgba(0,209,193,.5)}
 @media (max-width:620px){
   .flota3d{height:min(70svh,520px)}
   .etq-3d{font-size:9.5px;padding:2px 5px}.etq-ciudad{font-size:10px}.ayuda-3d{display:none}
-  .ficha-u{top:auto;bottom:10px;right:10px;left:10px;width:auto;max-height:75%;overflow:auto}
+  .ficha-u{top:auto;bottom:10px;right:10px;left:10px;width:auto;max-height:58%;overflow:auto;gap:8px;padding:12px}
   .ver-todo,.repetir{font-size:11.5px;padding:6px 10px}
 }
