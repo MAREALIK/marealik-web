@@ -1,0 +1,1 @@
+// Fuente desplegada: ver función asistente-condominios en Supabase (versión 1)

@@ -4,7 +4,7 @@ const TZ = "America/Mexico_City";
 export const hoyMX = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
 export const hora = (t) => t ? new Date(t).toLocaleTimeString("es-MX", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }) : "—";
 export const fecha = (d) => d ? new Date((d.length === 10 ? d + "T12:00:00" : d)).toLocaleDateString("es-MX", { timeZone: TZ, day: "numeric", month: "short" }) : "—";
-export const pesos = (n) => "$" + Math.round(n || 0).toLocaleString("es-MX");
+export const pesos = (n) => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n || 0)).toLocaleString("es-MX");
 const fechaMX = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(t));
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 export const nombreMes = (ym) => { const [y, m] = ym.split("-"); return `${MESES[+m - 1]} ${y}`; };

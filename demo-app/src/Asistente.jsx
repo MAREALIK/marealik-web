@@ -85,7 +85,7 @@ export function Chat({ preps, saludo, contexto, etiqueta, rol = "dueno", demo, c
       setMsjs(m => [...m, { de: "ia", t: p.r, f: p.f, barras: p.barras }]); setPensando(false); return;
     }
     try {
-      const { data, error } = await sb.functions.invoke("asistente", { body: { modo: "chat", pregunta: q, contexto: etiqueta, rol, demo } });
+      const { data, error } = await sb.functions.invoke(demo === "condominios" ? "asistente-condominios" : "asistente", { body: { modo: "chat", pregunta: q, contexto: etiqueta, rol, demo } });
       if (error) {
         const cuerpo = await error.context?.json?.().catch(() => null);
         throw new Error(cuerpo?.error || "falla");
