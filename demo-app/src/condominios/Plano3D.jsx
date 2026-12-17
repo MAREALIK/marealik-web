@@ -120,8 +120,10 @@ export default function Plano3D({ calc, condoId, onCasa, filtro = "todas", alFal
     const oa = origen(c.manzanas.length);
     const am = AMEN[condoId] || [];
     const anchoA = (anchoMz - (am.length - 1) * 3) / am.length;
+    const amenPos = [];
     am.forEach((n, i) => {
       const x = oa.x + i * (anchoA + 3) + anchoA / 2, z = oa.z + fondoMz / 2;
+      amenPos.push(new THREE.Vector3(x, 7, z));
       const base = new THREE.Mesh(new THREE.BoxGeometry(anchoA, 0.4, fondoMz), mat(n === "Parque" || n === "Jardín" ? 0x1d5a3c : 0x24324a));
       base.position.set(x, 0.2, z); base.receiveShadow = true; escena.add(base);
       if (n === "Alberca") {
