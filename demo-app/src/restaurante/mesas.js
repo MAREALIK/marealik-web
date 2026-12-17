@@ -34,7 +34,7 @@ export function mesasDe(base, calc, sucId, T) {
   const ventas = [
     ...base.ventasBase.filter(v => v.sucursal_id === sucId).map(v => ({ ...v, items: junta(v.items), ejemplo: true })),
     ...calc.evHoy.filter(e => e.tipo === "venta" && e.sucursal_id === sucId).map(e => ({ id: e.id, sucursal_id: sucId, hora: e.creado, mesa: e.datos.mesa, mesero: e.datos.mesero, items: e.datos.items, total: e.datos.total, propia: true }))
-  ].filter(v => { const h = new Date(v.hora).getTime(); return h <= T && T - h < (v.propia ? 90 : 52) * 60000; })
+  ].filter(v => { const h = new Date(v.hora).getTime(); return h <= T && T - h < (v.propia ? 90 : 56) * 60000; })
     .sort((a, b) => new Date(a.hora) - new Date(b.hora));
 
   const mesas = Array.from({ length: MESAS }, (_, i) => ({ n: i + 1, estado: "libre" }));
@@ -49,11 +49,11 @@ export function mesasDe(base, calc, sucId, T) {
       else if (ult === "lista") { estado = "ocupada"; detalle = "Lista en cocina · por servir"; cocina = "lista"; }
       else { estado = edad > 15 ? "espera" : "ocupada"; detalle = `En cocina · pidió hace ${Math.round(edad)} min`; cocina = ult === "preparando" ? "preparando" : "nueva"; }
     } else {
-      const lenta = v.id % 9 === 0, cook = lenta ? 24 : 11;
+      const lenta = v.id % 5 === 0, cook = lenta ? 26 : 11;
       if (edad < cook) { estado = edad > 15 ? "espera" : "ocupada"; detalle = `En cocina · pidió hace ${Math.round(edad)} min`; cocina = edad < 3 ? "nueva" : "preparando"; }
       else if (edad < cook + 2) { estado = "ocupada"; detalle = "Lista en cocina · por servir"; cocina = "lista"; }
       else if (edad < 40) { estado = "ocupada"; detalle = `Comiendo · llegaron hace ${Math.round(edad + 6)} min`; }
-      else { const espera = edad - 40; estado = espera > 4 ? "cuenta" : "ocupada"; detalle = espera > 4 ? `Pidió la cuenta hace ${Math.round(espera)} min` : "Pidió la cuenta"; }
+      else { const espera = edad - 40; estado = espera > 3 ? "cuenta" : "ocupada"; detalle = espera > 3 ? `Pidió la cuenta hace ${Math.round(espera)} min` : "Pidió la cuenta"; }
     }
     Object.assign(m, { estado, detalle, cocina, venta: v, personas, desde: v.hora, edad });
   });
@@ -62,7 +62,7 @@ export function mesasDe(base, calc, sucId, T) {
   const listas = mesas.filter(m => m.cocina === "lista").length;
   // tiempo promedio de cocina en las últimas 2 horas
   const rec = base.ventasBase.filter(v => v.sucursal_id === sucId && new Date(v.hora).getTime() <= T && T - new Date(v.hora).getTime() < 120 * 60000);
-  const prom = rec.length ? rec.reduce((s, v) => s + (v.id % 9 === 0 ? 24 : 11), 0) / rec.length : 0;
+  const prom = rec.length ? rec.reduce((s, v) => s + (v.id % 5 === 0 ? 26 : 11), 0) / rec.length : 0;
   const ventasHoy = base.ventasBase.filter(v => v.sucursal_id === sucId && new Date(v.hora).getTime() <= T).reduce((s, v) => s + +v.total, 0)
     + calc.evHoy.filter(e => e.tipo === "venta" && e.sucursal_id === sucId && new Date(e.creado).getTime() <= T).reduce((s, e) => s + +e.datos.total, 0);
   return { mesas, ocupadas, enCocina, listas, prom, ventasHoy, atencion: mesas.filter(m => m.estado === "espera" || m.estado === "cuenta").length };
