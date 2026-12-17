@@ -17,7 +17,8 @@ export const COLOR_MESA = {
 };
 
 // Cuando el restaurante está cerrado, la maqueta muestra la hora pico (2:30 p.m.)
-export function momento(hoy) {
+export function momento(hoy, pico = false) {
+  if (pico) return { T: new Date(hoy + "T14:30:00-06:00").getTime(), muestra: false, pico: true };
   const m = minutosMX(Date.now());
   if (m >= 11 * 60 && m < 23 * 60) return { T: Date.now(), muestra: false };
   return { T: new Date(hoy + "T14:30:00-06:00").getTime(), muestra: true };

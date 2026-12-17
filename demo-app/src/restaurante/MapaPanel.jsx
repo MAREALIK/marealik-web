@@ -18,10 +18,11 @@ export default function MapaPanel({ base, calc }) {
   const [mesa, setMesa] = useState(null);
   const [filtro, setFiltro] = useState("todas");
   const [aviso, setAviso] = useState("");
+  const [pico, setPico] = useState(false);
   const [tic, setTic] = useState(0);
   useEffect(() => { const id = setInterval(() => setTic(x => x + 1), 5000); return () => clearInterval(id); }, []);
-  const mom = momento(base.hoy);
-  const datos = useMemo(() => ({ 1: mesasDe(base, calc, 1, mom.T), 2: mesasDe(base, calc, 2, mom.T) }), [calc, tic]);
+  const mom = momento(base.hoy, pico);
+  const datos = useMemo(() => ({ 1: mesasDe(base, calc, 1, mom.T), 2: mesasDe(base, calc, 2, mom.T) }), [calc, tic, pico]);
   const abrir = (id) => {
     const s = SUCURSALES_MAPA.find(x => x.id === id);
     if (s?.proxima) { setAviso(`${s.nombre}: ${s.proxima.toLowerCase()}. Cuando abra aparece aquí con sus mesas.`); setTimeout(() => setAviso(""), 3500); return; }
@@ -57,6 +58,7 @@ export default function MapaPanel({ base, calc }) {
           ? <Respaldo alFallar={() => cambia("plano")}><Suspense fallback={<div className="local3d cargando-3d">~&gt; armando el mapa…</div>}><Local3D datos={datos} abierto={abierto} alAbrir={abrir} mesaSel={mesa} alMesa={(n) => setMesa(x => x === n ? null : n)} filtro={filtro} alFallar={() => cambia("plano")} /></Suspense></Respaldo>
           : <Plano datos={datos} abierto={abierto} abrir={abrir} mesa={mesa} setMesa={setMesa} filtro={filtro} />}
         {aviso && <p className="aviso-3d">{aviso}</p>}
+        {modo === "3d" && !mom.muestra && <button className={"repetir" + (pico ? " activo" : "")} onClick={() => setPico(x => !x)}>{pico ? "■ Hora pico 2:30 p.m. · volver a ahora" : "▶ Ver la hora pico"}</button>}
         {m && <FichaMesa m={m} calc={calc} alCerrar={() => setMesa(null)} />}
       </div>
       {!abierto && <div className="comparativo">

@@ -19,7 +19,7 @@ const AVENIDAS = [
   [[19.044, -98.25], [19.044, -98.14]],
   [[19.02, -98.235], [19.0, -98.19], [18.995, -98.15]]
 ];
-const ZONAS = [["Centro", 19.0434, -98.1975], ["Angelópolis", 19.017, -98.245], ["Cholula", 19.066, -98.31], ["La Paz", 19.058, -98.228], ["Periférico", 19.09, -98.285]];
+const ZONAS = [["Centro", 19.0434, -98.1975], ["Angelópolis", 19.017, -98.245], ["La Paz", 19.058, -98.228], ["Periférico", 19.09, -98.285]];
 // posiciones de las 18 mesas dentro del local
 const LUGAR = Array.from({ length: MESAS }, (_, i) => { const fila = Math.floor(i / 6), col = i % 6; return { x: -14 + col * 5.5, z: -0.5 + fila * 4.6, tipo: fila === 1 ? "redonda" : "cuadrada" }; });
 
@@ -89,7 +89,7 @@ export default function Local3D({ datos, abierto, alAbrir, mesaSel, alMesa, filt
       const color = s.proxima ? 0x8da2c0 : 0x00d1c1;
       const base = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 1.4, 6), mat(color, { emissive: color, emissiveIntensity: s.proxima ? 0.1 : 0.45, transparent: true, opacity: s.proxima ? 0.5 : 1 }));
       base.position.y = 0.7;
-      const haz = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 1, 16, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: s.proxima ? 0.12 : 0.35, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+      const haz = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 1, 16, 1, true), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: s.proxima ? 0.12 : 0.5, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
       haz.geometry.translate(0, 0.5, 0);
       const anillo = new THREE.Mesh(new THREE.RingGeometry(3.4, 4.2, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.5, depthWrite: false }));
       anillo.rotation.x = -Math.PI / 2; anillo.position.y = 0.1;
@@ -130,7 +130,7 @@ export default function Local3D({ datos, abierto, alAbrir, mesaSel, alMesa, filt
     const fogones = [];
     for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.06, 16), new THREE.MeshStandardMaterial({ color: 0xff7a2a, emissive: 0xff5a1a, emissiveIntensity: 1.5 })); f.position.set(8.8 + i * 2.2, 1.14, -11.9); local.add(f); fogones.push(f); }
     const pase = pared(9, 1.1, 1.2, 11.5, 0.55, -3.4, acero);
-    const tickets = Array.from({ length: 8 }, (_, i) => { const t = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.05, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffb547, emissiveIntensity: 1 })); t.position.set(7.8 + i * 1.05, 1.15, -3.4); t.visible = false; local.add(t); return t; });
+    const tickets = Array.from({ length: 8 }, (_, i) => { const t = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.05, 1), new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xffb547, emissiveIntensity: 1 })); t.position.set(7.8 + i * 1.05, 1.15, -3.4); t.visible = false; local.add(t); return t; });
     // caja y plantas
     pared(3, 1.2, 1.4, -15.5, 0.6, 10, mat(0x8a6a4a, { roughness: 0.5 }));
     const pantallaCaja = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.6, 0.06), new THREE.MeshStandardMaterial({ color: 0x0a1f44, emissive: 0x00d1c1, emissiveIntensity: 0.8 })); pantallaCaja.position.set(-15.5, 1.55, 9.7); local.add(pantallaCaja);
@@ -220,7 +220,7 @@ export default function Local3D({ datos, abierto, alAbrir, mesaSel, alMesa, filt
 
       if (!enLocal) {
         pines.forEach(p => {
-          const d = P.datos[p.s.id], meta = p.s.proxima ? 3 : 4 + (d ? d.ventasHoy / 1500 : 0);
+          const d = P.datos[p.s.id], max = Math.max(1, ...Object.values(P.datos).map(x => x.ventasHoy)), meta = p.s.proxima ? 3 : 8 + 24 * (d ? d.ventasHoy / max : 0);
           p.alto += (meta - p.alto) * 0.05; p.haz.scale.set(1, Math.max(0.01, p.alto * Math.min(1, t / 2.2)), 1);
           const s = 1 + 0.12 * Math.sin(t * 2 + p.s.id); p.anillo.scale.setScalar(s); p.anillo.material.opacity = p.s.proxima ? 0.25 : 0.35 + 0.2 * Math.sin(t * 2 + p.s.id);
           p.g.scale.setScalar(encima === "s" + p.s.id ? 1.12 : 1);
