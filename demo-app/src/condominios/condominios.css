@@ -53,3 +53,17 @@
 .condominios .rol button{white-space:nowrap}
 @media (max-width:1100px){.condominios .rol button .ico{display:none}}
 @media (max-width:620px){.rejilla-2{grid-template-columns:1fr}.barra-cat{grid-template-columns:100px 1fr auto}.condominios .rol button{padding:8px 8px;font-size:12px}}
+.vista-plano{display:grid;gap:10px}
+.vista-tabs{display:inline-flex;justify-self:start;padding:3px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.vista-tabs button{all:unset;cursor:pointer;padding:6px 14px;border-radius:99px;font:500 13px var(--texto);color:var(--gris)}
+.vista-tabs button[aria-pressed="true"]{background:var(--turquesa);color:var(--noche)}
+.vista-tabs button:focus-visible{outline:2px solid var(--blanco)}
+.plano3d{position:relative;height:clamp(380px,58vh,600px);border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,#12305a 0%,#071733 55%,#040b1a 100%);border:1px solid rgba(255,255,255,.07);touch-action:none}
+.plano3d canvas{display:block;width:100%;height:100%;cursor:grab}
+.plano3d canvas:active{cursor:grabbing}
+.cargando-3d{display:grid;place-items:center;font:500 13px var(--mono);color:var(--turquesa)}
+.etiquetas-3d{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.etq-3d{position:absolute;left:0;top:0;font:600 11px var(--mono);padding:3px 7px;border-radius:7px;white-space:nowrap;background:rgba(4,11,26,.82);border:1px solid currentColor;transition:opacity .3s;will-change:transform}
+.etq-3d.amarillo{color:#FFB547}.etq-3d.rojo{color:#FF5C7A}
+.ayuda-3d{position:absolute;left:12px;bottom:10px;font:400 11.5px var(--texto);color:var(--gris);background:rgba(4,11,26,.6);padding:4px 9px;border-radius:8px;pointer-events:none}
+@media (max-width:620px){.etq-3d{font-size:9.5px;padding:2px 5px}.ayuda-3d{font-size:10.5px}}

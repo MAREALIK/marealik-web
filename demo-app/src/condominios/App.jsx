@@ -26,7 +26,7 @@ const ROLES = [["admin", "Administración", "dueno"], ["residente", "Residente",
 const PASOS_TOUR = [
   { sel: null, t: "Bienvenido a Altavista", d: "Una administradora de ejemplo con 3 condominios y 108 casas en Puebla. Funciona igual para la mesa directiva de un solo fraccionamiento." },
   { sel: ".rol", t: "Cuatro puntos de vista", d: "Administración ve todo. Residente paga y levanta reportes. Caseta registra visitas. Mantenimiento cierra reportes con foto." },
-  { sel: ".plano", t: "El plano de las casas", d: "Verde al corriente, amarillo debe un mes, rojo dos o más. Toca cualquier casa para ver qué debe y mandarle un recordatorio." },
+  { sel: ".vista-plano", t: "La maqueta de las casas", d: "Verde al corriente, amarillo debe un mes, rojo dos o más. Toca cualquier casa para ver qué debe y mandarle un recordatorio." },
   { sel: ".vida-real", t: "Pruébalo con tu celular", d: "Escanea el código, paga la cuota de la casa B-12 y mira cómo se pone verde aquí al instante." },
   { sel: ".flotante", t: "Pregúntale lo que quieras", d: "¿Quién debe más? ¿Cuánto llevo cobrado? Contesta con los datos de tus condominios." },
   { sel: ".quiero-btn", t: "¿Te gustó?", d: "Desde aquí pides un sistema así para tu administración o tu fraccionamiento." }

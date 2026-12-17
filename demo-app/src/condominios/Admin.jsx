@@ -1,10 +1,24 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import Ico from "../Iconos.jsx";
 import { Chat, Cajon } from "../Asistente.jsx";
 import { urlFoto } from "../datos.js";
 import { Exportar, VidaReal, Quiero, AppAviso, BotonWA, Modal, registraUso } from "../Extras.jsx";
 import { nuevoPDF, encabezado, tabla, total as totalPDF, pie } from "../documentos.js";
 import Plano, { COLOR } from "./Plano.jsx";
+const Plano3D = lazy(() => import("./Plano3D.jsx"));
+
+const soporta3D = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } })();
+function Vista({ calc, condoId, onCasa, filtro }) {
+  const [modo, setModo] = useState(() => { try { return localStorage.getItem("demo-c-vista") || (soporta3D ? "3d" : "plano"); } catch (e) { return "3d"; } });
+  const cambia = (m) => { setModo(m); try { localStorage.setItem("demo-c-vista", m); } catch (e) {} };
+  return (
+    <div className="vista-plano">
+      <div className="vista-tabs" role="group" aria-label="Vista del plano">{soporta3D && <button aria-pressed={modo === "3d"} onClick={() => cambia("3d")}>Maqueta 3D</button>}<button aria-pressed={modo === "plano"} onClick={() => cambia("plano")}>Plano</button></div>
+      {modo === "3d" && soporta3D ? <Suspense fallback={<div className="plano3d cargando-3d">~&gt; armando la maqueta…</div>}><Plano3D key={condoId} calc={calc} condoId={condoId} onCasa={onCasa} filtro={filtro} alFallar={() => cambia("plano")} /></Suspense>
+        : <Plano calc={calc} condoId={condoId} onCasa={onCasa} filtro={filtro} />}
+    </div>
+  );
+}
 import { hora, fecha, pesos, nombreMes, guarda, RESIDENTE, ADMIN, EMPRESA_C } from "./datos.js";
 
 const SECCIONES = [["inicio", "Inicio", "inicio"], ["plano", "Plano", "sucursal"], ["cobranza", "Cobranza", "cobro"], ["reportes", "Reportes", "merma"], ["caseta", "Caseta", "check"], ["finanzas", "Finanzas", "gastos"], ["comunidad", "Comunidad", "personal"], ["asistente", "Asistente", "asistente"]];
@@ -156,8 +170,8 @@ function Inicio({ base, calc, abreCasa, ir, nuevas }) {
       </div>
       <section className="tarjeta cristal"><div className="cab"><h2>{c1.nombre}</h2><button className="btn chico" onClick={() => ir("plano")}>Ver los 3 planos</button></div>
         <Leyenda v={c1.verdes} a={c1.amarillas} r={c1.rojas} filtro={filtro} setFiltro={setFiltro} />
-        <Plano calc={calc} condoId={1} onCasa={abreCasa} filtro={filtro} />
-        <p className="tenue" style={{ fontSize: 13 }}>Toca una casa para ver qué debe, sus pagos y sus reportes. El punto blanco es la casa B-12, la que usas como residente.</p>
+        <Vista calc={calc} condoId={1} onCasa={abreCasa} filtro={filtro} />
+        <p className="tenue" style={{ fontSize: 13 }}>Toca una casa para ver qué debe, sus pagos y sus reportes. La casa con el punto blanco es la B-12, la que usas como residente.</p>
       </section>
       <VidaReal texto={VR} />
       <div className="rejilla">
@@ -199,7 +213,7 @@ function PlanoSec({ calc, abreCasa }) {
       </div>
       <section className="tarjeta cristal">
         <Leyenda v={c.verdes} a={c.amarillas} r={c.rojas} filtro={filtro} setFiltro={setFiltro} />
-        <Plano calc={calc} condoId={cid} onCasa={abreCasa} filtro={filtro} />
+        <Vista calc={calc} condoId={cid} onCasa={abreCasa} filtro={filtro} />
       </section>
     </>
   );
