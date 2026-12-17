@@ -107,7 +107,11 @@ export default function App() {
     let vivo = true;
     Promise.all([cargarBase(), cargarEventos()]).then(([b, e]) => { if (vivo) { setBase(b); setEventos(e); if (!lee("demo-r-tour") && !codigoUnir) setTour(true); } })
       .catch(() => setError("No se pudieron cargar los datos. Recarga la página."));
-    const canal = sb.channel("r-eventos").on("postgres_changes", { event: "INSERT", schema: "public", table: "r_eventos" }, (p) => agrega(p.new, false)).subscribe();
+    const canal = sb.channel("r-eventos").on("postgres_changes", { event: "INSERT", schema: "public", table: "r_eventos" }, (p) => {
+      agrega(p.new, false);
+      if (p.new.tipo === "venta" && rolRef.current === "cocina") setToast({ t: `Nueva comanda · Mesa ${p.new.datos.mesa}`, accion: false });
+      if (p.new.tipo === "comanda" && p.new.datos.estado === "lista" && rolRef.current === "mesero") setToast({ t: `La mesa ${p.new.datos.mesa} está lista para llevar`, accion: false });
+    }).subscribe();
     return () => { vivo = false; sb.removeChannel(canal); };
   }, [sesion?.user?.id]);
 
@@ -181,7 +185,8 @@ export const textoEvento = (e) => ({
   checklist: "Punto de la revisión guardado",
   conteo: "Conteo guardado",
   corte: "Corte de caja guardado",
-  pedido: "Pedido al proveedor guardado"
+  pedido: "Pedido al proveedor guardado",
+  comanda: e.datos.estado === "preparando" ? `Cocina empezó la mesa ${e.datos.mesa}` : e.datos.estado === "lista" ? `La mesa ${e.datos.mesa} está lista para llevar` : `Mesa ${e.datos.mesa} entregada`
 })[e.tipo];
 
 function Selector({ rol, cambia }) {

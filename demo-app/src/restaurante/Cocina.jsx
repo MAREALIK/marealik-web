@@ -5,6 +5,8 @@ import { sb } from "../sb.js";
 import { VidaReal, Quiero, AppAviso, BotonWA, Modal, registraUso } from "../Extras.jsx";
 import { hora, pesos, num, cant, COCINERO, EQUIPOS } from "./datos.js";
 
+const ETAPA = { nueva: ["Nueva", "Empezar a preparar", "preparando"], preparando: ["Preparando", "Marcar lista", "lista"], lista: ["Lista · esperando mesero", null, null] };
+
 export async function subeFoto(blob) {
   const { data: u } = await sb.auth.getUser();
   const ruta = `${u.user.id}/${crypto.randomUUID()}.jpg`;
@@ -26,6 +28,32 @@ async function aBase64(blob) {
 }
 const MOTIVOS = ["Se echó a perder", "Se cayó", "Corte mal hecho", "Platillo devuelto", "Caducó"];
 const QUIEN = `${COCINERO.nombre} · Cocina Angelópolis`;
+
+function Comandas({ calc, alGuardar }) {
+  const [moviendo, setMoviendo] = useState(null);
+  const ahora = calc.ahora.getTime();
+  const avanza = async (c) => {
+    setMoviendo(c.id);
+    try { const ev = await guardaEvento("comanda", { venta_id: c.id, estado: ETAPA[c.estado][2], quien: COCINERO.nombre, mesa: c.mesa }); registraUso("comandas en cocina"); alGuardar(ev); }
+    finally { setMoviendo(null); }
+  };
+  if (!calc.comandas.length) return <section className="tarjeta cristal comandas"><div className="cab"><h2>Comandas</h2><span>Angelópolis</span></div><p className="vacio">No hay pedidos en cocina. Cambia a <b>Mesero</b>, toma un pedido con indicaciones y aparece aquí al instante.</p></section>;
+  return (
+    <section className="tarjeta cristal comandas" aria-live="polite">
+      <div className="cab"><h2>Comandas</h2><span>{calc.comandas.length} en cocina · Angelópolis</span></div>
+      {calc.comandas.map(c => {
+        const min = Math.max(0, Math.floor((ahora - new Date(c.hora).getTime()) / 60000));
+        return <div key={c.id} className={"comanda e-" + c.estado + (c.ejemplo ? "" : " propia")}>
+          <div className="comanda-cab"><strong>Mesa {c.mesa}</strong><span className="tenue">{c.mesero}{c.ejemplo ? "" : " · tú"}</span><span className={"reloj" + (min >= 15 && c.estado !== "lista" ? " tarde" : "")}>{min} min</span></div>
+          <ul>{c.items.map((it, i) => <li key={i}><b>{it.c}×</b> {calc.pla[it.p].nombre}
+            {(it.sin?.length || it.extras?.length || it.nota) ? <span className="mods">{(it.sin || []).map(x => <em key={x} className="mod-sin">SIN {calc.ins[x].nombre.toUpperCase()}</em>)}{(it.extras || []).map(x => <em key={x}>{x}</em>)}{it.nota && <em className="mod-nota">“{it.nota}”</em>}</span> : null}</li>)}</ul>
+          <div className="comanda-pie"><span className={"etapa " + c.estado}>{ETAPA[c.estado][0]}</span>
+            {!c.ejemplo && ETAPA[c.estado][1] && <button className="btn chico lleno" disabled={moviendo === c.id} onClick={() => avanza(c)}>{moviendo === c.id ? "…" : ETAPA[c.estado][1]}</button>}</div>
+        </div>;
+      })}
+    </section>
+  );
+}
 
 export default function Cocina({ base, calc, alGuardar, irDueno }) {
   const [paso, setPaso] = useState(null); // { tipo, ... }
@@ -98,6 +126,7 @@ export default function Cocina({ base, calc, alGuardar, irDueno }) {
       <div className="col">
         <div className="perfil cristal"><span className="avatar">DM</span><div><strong>{COCINERO.nombre}</strong><p>Cocinero · Kaiyō Angelópolis · entra 10:30</p></div></div>
         <p className="prompt mono" style={{ fontSize: 13, color: "var(--gris)" }}>{!entrada ? "lo siguiente: registrar tu entrada" : pend.length ? "lo siguiente: recibir al proveedor" : "todo al día"}</p>
+        <Comandas calc={calc} alGuardar={alGuardar} />
         <div className="pasos-chofer">
           {acciones.map(a => (
             <button key={a.k} className={"accion" + ((!entrada && a.k === "entrada") || a.sig ? " sig" : "") + (a.hecho ? " hecha" : "")} aria-disabled={a.hecho || (a.k === "recepcion" && !pend.length)} onClick={() => abre(a.k)}>

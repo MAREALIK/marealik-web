@@ -60,7 +60,7 @@ export function calcular(base, eventos, ahora = new Date()) {
     s.porHora[+new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", hour12: false }).format(new Date(v.hora)) % 24] += +v.total;
     v.items.forEach(it => {
       s.platillos[it.p] = (s.platillos[it.p] || 0) + it.c;
-      (base.receta[it.p] || []).forEach(r => { s.consumo[r.insumo_id] = (s.consumo[r.insumo_id] || 0) + r.cantidad * it.c; s.costoVendido += r.cantidad * it.c * ins[r.insumo_id].costo; });
+      (base.receta[it.p] || []).forEach(r => { if ((it.sin || []).includes(r.insumo_id)) return; s.consumo[r.insumo_id] = (s.consumo[r.insumo_id] || 0) + r.cantidad * it.c; s.costoVendido += r.cantidad * it.c * ins[r.insumo_id].costo; });
     });
   });
 
@@ -139,20 +139,37 @@ export function calcular(base, eventos, ahora = new Date()) {
   pendientes.forEach(p => alertas.push({ c: "azul", t: `Pedido pendiente de ${base.proveedores.find(x => x.id === p.proveedor_id).nombre}`, d: `${S[p.sucursal_id].nombre} · llega a las ${p.llega.slice(0, 5)}` }));
   asistencia.filter(a => a.estado === "falta").forEach(a => alertas.push({ c: "ambar", t: `${a.nombre} no vino hoy`, d: `${a.puesto} · ${S[a.sucursal_id].nombre}` }));
 
+  // Comandas de cocina (Angelópolis): las del visitante con su estado + las de ejemplo que avanzan solas
+  const estados = {};
+  [...evHoy].filter(e => e.tipo === "comanda").sort((a, b) => new Date(a.creado) - new Date(b.creado)).forEach(e => { (estados[e.datos.venta_id] ||= []).push({ estado: e.datos.estado, creado: e.creado, quien: e.datos.quien }); });
+  const comandas = [
+    ...ventas.filter(v => v.propia && v.sucursal_id === 1).map(v => {
+      const h = estados[v.id] || [], ult = h[h.length - 1];
+      const lista = h.find(x => x.estado === "lista");
+      return { ...v, estado: ult?.estado || "nueva", desde: ult?.creado || v.hora, historial: h, minutos: lista ? Math.round((new Date(lista.creado) - new Date(v.hora)) / 60000) : null };
+    }),
+    ...base.ventasBase.filter(v => v.sucursal_id === 1 && new Date(v.hora).getTime() <= T && T - new Date(v.hora).getTime() < 16 * 60000).map(v => {
+      const edad = (T - new Date(v.hora).getTime()) / 60000;
+      return { ...v, items: junta(v.items), ejemplo: true, estado: edad < 3 ? "nueva" : edad < 11 ? "preparando" : "lista", desde: v.hora, historial: [] };
+    })
+  ].filter(c => c.estado !== "entregada").sort((a, b) => new Date(a.hora) - new Date(b.hora));
+
   // Lo que pasó hoy, para el panel en vivo
   const feed = [
     ...ventas.slice(0, 12).map(v => ({ k: "venta", id: "v" + v.id, creado: v.hora, v })),
     ...mermas.map(m => ({ k: "merma", id: "m" + m.id, creado: m.creado, m })),
-    ...evHoy.filter(e => ["recepcion", "temperatura", "entrada", "checklist", "conteo", "corte", "pedido"].includes(e.tipo)).map(e => ({ k: e.tipo, id: e.id, creado: e.creado, e }))
+    ...evHoy.filter(e => ["recepcion", "temperatura", "entrada", "checklist", "conteo", "corte", "pedido"].includes(e.tipo) || (e.tipo === "comanda" && e.datos.estado === "lista")).map(e => ({ k: e.tipo, id: e.id, creado: e.creado, e }))
   ].sort((a, b) => new Date(b.creado) - new Date(a.creado)).slice(0, 14);
 
-  return { ahora, hoy, S, ventas, tot, inventario, pendientes, mermas, asistencia, temps, fueraRango, conteo, menu, alertas, feed, evHoy, ins, pla,
+  return { ahora, hoy, S, ventas, comandas, tot, inventario, pendientes, mermas, asistencia, temps, fueraRango, conteo, menu, alertas, feed, evHoy, ins, pla,
     costoPct: tot.ventas ? tot.costo / tot.ventas * 100 : 0, abierto: minAhora >= 11 * 60 && minAhora < 23 * 60, minAhora };
 }
 
 /* Qué se descuenta del inventario por un pedido */
+export const EXTRAS = ["Picante extra", "Sin picante", "Salsa aparte", "Para llevar", "Alergia a mariscos", "Sin gluten si se puede"];
+export const textoItem = (ins, pla, it) => [`${it.c}× ${pla[it.p].nombre}`, ...(it.sin || []).map(i => `sin ${ins[i].nombre.toLowerCase()}`), ...(it.extras || []).map(x => x.toLowerCase()), ...(it.nota ? [`“${it.nota}”`] : [])].join(" · ");
 export function descuento(base, items) {
   const r = {};
-  items.forEach(it => (base.receta[it.p] || []).forEach(x => { r[x.insumo_id] = (r[x.insumo_id] || 0) + x.cantidad * it.c; }));
+  items.forEach(it => (base.receta[it.p] || []).forEach(x => { if ((it.sin || []).includes(x.insumo_id)) return; r[x.insumo_id] = (r[x.insumo_id] || 0) + x.cantidad * it.c; }));
   return Object.entries(r).map(([i, c]) => ({ insumo: base.insumos.find(x => x.id === +i), c })).sort((a, b) => b.c * b.insumo.costo - a.c * a.insumo.costo);
 }

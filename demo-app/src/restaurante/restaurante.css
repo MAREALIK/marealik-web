@@ -119,3 +119,39 @@ label.campo-in:focus-within{border-color:var(--turquesa)}
 @media (max-width:720px){.restaurante .chip-demo{display:none}.restaurante .rol button{padding:8px 11px;font-size:13px;gap:6px}}
 @media (max-width:460px){.restaurante .rol button .ico{display:none}.restaurante .rol button{padding:8px 10px;font-size:12.5px}.restaurante .barra{gap:8px}}
 .mesero ~ .toast{bottom:96px}
+
+/* Comandas y pedido con indicaciones */
+.comandas{border-color:rgba(0,209,193,.3)}
+.comanda{border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.03);border:1px solid var(--linea);border-left:4px solid var(--gris);display:grid;gap:8px}
+.comanda.e-nueva{border-left-color:var(--cielo)}
+.comanda.e-preparando{border-left-color:var(--ambar)}
+.comanda.e-lista{border-left-color:var(--turquesa);opacity:.85}
+.comanda.propia{background:rgba(0,209,193,.05);animation:brilla 2.4s var(--curva)}
+.comanda-cab{display:flex;align-items:baseline;gap:10px}
+.comanda-cab strong{font:600 17px var(--display);color:var(--blanco)}
+.comanda-cab .tenue{font-size:12px}
+.reloj{margin-left:auto;font:500 13px var(--mono);color:var(--gris)}
+.reloj.tarde{color:var(--rojo)}
+.comanda ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14.5px;color:var(--blanco)}
+.comanda li b{color:var(--turquesa);font-family:var(--mono)}
+.mods{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.mods em{font-style:normal;font:600 11px var(--mono);padding:3px 8px;border-radius:6px;background:rgba(255,181,71,.14);color:var(--ambar)}
+.mods em.mod-sin{background:rgba(255,92,122,.16);color:var(--rojo)}
+.mods em.mod-nota{background:rgba(110,193,255,.12);color:var(--cielo);font-weight:500}
+.comanda-pie{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.etapa{font:500 12px var(--mono);color:var(--gris)}
+.etapa.preparando{color:var(--ambar)}.etapa.lista{color:var(--turquesa)}.etapa.nueva{color:var(--cielo)}
+.platillo .nombre-p{all:unset;cursor:pointer;display:grid;gap:2px;flex:1;min-width:0}
+.platillo .nombre-p:disabled{cursor:not-allowed}
+.platillo .nombre-p:focus-visible{outline:2px solid var(--turquesa);border-radius:6px}
+.personaliza{font-size:11.5px;color:var(--turquesa)}
+.etq-mod{font:500 12px var(--mono);color:var(--gris);margin-top:4px}
+.carrito .lineas{display:grid;gap:3px;min-width:0;flex:1;max-height:120px;overflow:auto}
+.linea-c{font-size:13px;color:var(--niebla);display:flex;gap:8px;align-items:center}
+.linea-c button{all:unset;cursor:pointer;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:var(--blanco);flex:0 0 auto}
+.mi-comanda{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--linea);font-size:14px}
+.mi-comanda > span:first-child{display:grid;gap:2px;flex:1;min-width:0}
+.mi-comanda strong{color:var(--blanco);font-weight:500}
+.mi-comanda .tenue{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi-comanda.e-lista{background:rgba(0,209,193,.05)}
+@media (max-width:560px){.carrito{flex-direction:column;align-items:stretch}.mesero{padding-bottom:220px}.mesero ~ .toast{bottom:200px}}

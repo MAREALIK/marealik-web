@@ -106,7 +106,7 @@ function Feed({ calc, nuevas, suc }) {
           const v = f.v, p = calc.pla[v.items[0].p];
           return <div key={f.id} className={"evento" + (nuevas.has(f.id) || nuevas.has(v.id) ? " nuevo" : "")}>
             <span className="mini ico-ev venta"><Ico n="mesero" /></span>
-            <p><strong>Mesa {v.mesa} · {calc.S[v.sucursal_id].nombre}{v.propia ? " · tú" : ""}</strong>{v.items.map(i => `${i.c}× ${calc.pla[i.p].nombre.replace(/\s*\(.*\)/, "")}`).join(", ")} · {pesos(v.total)}</p><time>{hora(v.hora)}</time></div>;
+            <p><strong>Mesa {v.mesa} · {calc.S[v.sucursal_id].nombre}{v.propia ? " · tú" : ""}</strong>{v.items.map(i => `${i.c}× ${calc.pla[i.p].nombre.replace(/\s*\(.*\)/, "")}${i.sin?.length ? ` (sin ${i.sin.map(x => calc.ins[x].nombre.toLowerCase()).join(", ")})` : ""}`).join(", ")} · {pesos(v.total)}</p><time>{hora(v.hora)}</time></div>;
         }
         if (f.k === "merma") {
           const m = f.m, i = calc.ins[m.insumo_id];
@@ -118,7 +118,8 @@ function Feed({ calc, nuevas, suc }) {
         const t = { recepcion: [`Entrega recibida · ${d.proveedor}`, `${d.quien} · ${(d.items || []).map(x => `+${cant(x.c, calc.ins[x.i].unidad)} ${calc.ins[x.i].nombre.toLowerCase()}`).join(", ")}`],
           temperatura: [`Temperatura · ${d.equipo}`, `${d.quien} · ${num(d.grados)} °C`], entrada: ["Entrada con selfie", `${d.quien} · ${d.puesto || "Cocina"}`],
           checklist: [`Revisión de ${d.lista}`, `${d.quien} · ${d.punto}`], conteo: ["Conteo de inventario", `${d.quien} · ${d.n} insumos · diferencia ${pesos(d.dif)}`],
-          corte: ["Corte de caja", `${d.quien} · diferencia ${pesos(d.dif)}`], pedido: [`Pedido a ${d.proveedor}`, `${d.quien} · ${pesos(d.total)}`] }[e.tipo];
+          corte: ["Corte de caja", `${d.quien} · diferencia ${pesos(d.dif)}`], pedido: [`Pedido a ${d.proveedor}`, `${d.quien} · ${pesos(d.total)}`],
+          comanda: [`Mesa ${d.mesa} lista en cocina`, `${d.quien}${(() => { const c = calc.ventas.find(v => v.id === d.venta_id); return c ? ` · en ${Math.max(1, Math.round((new Date(e.creado) - new Date(c.hora)) / 60000))} min` : ""; })()}`] }[e.tipo];
         return <div key={f.id} className={"evento" + (nuevas.has(e.id) ? " nuevo" : "")}>
           {e.foto_path ? <Foto path={e.foto_path} /> : <span className="mini ico-ev"><Ico n="check" /></span>}
           <p><strong>{t[0]}</strong>{t[1]}</p><time>{hora(e.creado)}</time></div>;
