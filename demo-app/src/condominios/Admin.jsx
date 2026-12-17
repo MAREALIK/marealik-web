@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Component, lazy, Suspense, useEffect, useState } from "react";
 import Ico from "../Iconos.jsx";
 import { Chat, Cajon } from "../Asistente.jsx";
 import { urlFoto } from "../datos.js";
@@ -7,6 +7,12 @@ import { nuevoPDF, encabezado, tabla, total as totalPDF, pie } from "../document
 import Plano, { COLOR } from "./Plano.jsx";
 const Plano3D = lazy(() => import("./Plano3D.jsx"));
 
+class Respaldo3D extends Component {
+  constructor(p) { super(p); this.state = { fallo: false }; }
+  static getDerivedStateFromError() { return { fallo: true }; }
+  componentDidCatch() { this.props.alFallar?.(); }
+  render() { return this.state.fallo ? null : this.props.children; }
+}
 const soporta3D = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } })();
 function Vista({ calc, condoId, onCasa, filtro }) {
   const [modo, setModo] = useState(() => { try { return localStorage.getItem("demo-c-vista") || (soporta3D ? "3d" : "plano"); } catch (e) { return "3d"; } });
@@ -14,7 +20,7 @@ function Vista({ calc, condoId, onCasa, filtro }) {
   return (
     <div className="vista-plano">
       <div className="vista-tabs" role="group" aria-label="Vista del plano">{soporta3D && <button aria-pressed={modo === "3d"} onClick={() => cambia("3d")}>Maqueta 3D</button>}<button aria-pressed={modo === "plano"} onClick={() => cambia("plano")}>Plano</button></div>
-      {modo === "3d" && soporta3D ? <Suspense fallback={<div className="plano3d cargando-3d">~&gt; armando la maqueta…</div>}><Plano3D key={condoId} calc={calc} condoId={condoId} onCasa={onCasa} filtro={filtro} alFallar={() => cambia("plano")} /></Suspense>
+      {modo === "3d" && soporta3D ? <Respaldo3D alFallar={() => cambia("plano")}><Suspense fallback={<div className="plano3d cargando-3d">~&gt; armando la maqueta…</div>}><Plano3D key={condoId} calc={calc} condoId={condoId} onCasa={onCasa} filtro={filtro} alFallar={() => cambia("plano")} /></Suspense></Respaldo3D>
         : <Plano calc={calc} condoId={condoId} onCasa={onCasa} filtro={filtro} />}
     </div>
   );

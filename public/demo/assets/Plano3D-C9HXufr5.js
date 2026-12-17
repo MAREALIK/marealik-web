@@ -1,4 +1,4 @@
-import{r as Xn,j as Ri}from"./Camara-C0oRZG68.js";import{R as Fl}from"./condominios-BdQcDweq.js";import"./Cocina-8VyhCnih.js";/**
+import{r as Xn,j as Ri}from"./Camara-C0oRZG68.js";import{R as Fl}from"./condominios-bguB1h0v.js";import"./Cocina-8VyhCnih.js";/**
  * @license
  * Copyright 2010-2024 Three.js Authors
  * SPDX-License-Identifier: MIT
