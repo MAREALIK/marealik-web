@@ -25,15 +25,17 @@ export default function Plano3D({ calc, condoId, onCasa, filtro = "todas", alFal
     renderer.setSize(W(), H());
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.35;
     el.appendChild(renderer.domElement);
 
     const escena = new THREE.Scene();
-    escena.fog = new THREE.Fog(0x040b1a, 160, 360);
+    escena.fog = new THREE.Fog(0x071733, 260, 560);
     const camara = new THREE.PerspectiveCamera(38, W() / H(), 1, 900);
 
     // Luz de atardecer
-    escena.add(new THREE.HemisphereLight(0xbfdcff, 0x0b1a36, 1.15));
-    const sol = new THREE.DirectionalLight(0xfff1dc, 2.1);
+    escena.add(new THREE.HemisphereLight(0xcfe4ff, 0x23324d, 2.2));
+    escena.add(new THREE.AmbientLight(0x6f8fbf, 0.6));
+    const sol = new THREE.DirectionalLight(0xfff1dc, 3.2);
     sol.position.set(-70, 120, 60); sol.castShadow = true;
     sol.shadow.mapSize.set(2048, 2048);
     Object.assign(sol.shadow.camera, { left: -130, right: 130, top: 130, bottom: -130, near: 10, far: 400 });
@@ -48,9 +50,9 @@ export default function Plano3D({ calc, condoId, onCasa, filtro = "todas", alFal
 
     const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.02, ...extra });
     // Terreno, calles y banquetas
-    const suelo = new THREE.Mesh(new THREE.PlaneGeometry(anchoT + 120, fondoT + 120), mat(0x0c1d33));
+    const suelo = new THREE.Mesh(new THREE.PlaneGeometry(anchoT + 120, fondoT + 120), mat(0x16304d));
     suelo.rotation.x = -Math.PI / 2; suelo.receiveShadow = true; escena.add(suelo);
-    const asfalto = new THREE.Mesh(new THREE.PlaneGeometry(anchoT + 2 * CALLE, fondoT + 2 * CALLE), mat(0x1b2537, { roughness: 0.95 }));
+    const asfalto = new THREE.Mesh(new THREE.PlaneGeometry(anchoT + 2 * CALLE, fondoT + 2 * CALLE), mat(0x26324a, { roughness: 0.95 }));
     asfalto.rotation.x = -Math.PI / 2; asfalto.position.y = 0.02; asfalto.receiveShadow = true; escena.add(asfalto);
     // Líneas de las calles
     const linea = mat(0x5c6b85, { emissive: 0x111827 });
@@ -77,14 +79,14 @@ export default function Plano3D({ calc, condoId, onCasa, filtro = "todas", alFal
     const puertaM = mat(0x2a1d14);
     const geoVentana = new THREE.BoxGeometry(1.3, 1.1, 0.08), geoPuerta = new THREE.BoxGeometry(1.1, 2, 0.08);
     const geoAnillo = new THREE.RingGeometry(4.6, 6.4, 40);
-    const banqueta = mat(0x2b3a52);
+    const banqueta = mat(0x55657f);
 
     const lotes = calc.casas.filter(k => k.condominio_id === condoId);
     c.manzanas.forEach((mz, i) => {
       const o = origen(i);
       const b = new THREE.Mesh(new THREE.BoxGeometry(anchoMz + 2, 0.35, fondoMz + 2), banqueta);
       b.position.set(o.x + anchoMz / 2, 0.17, o.z + fondoMz / 2); b.receiveShadow = true; escena.add(b);
-      const pasto = new THREE.Mesh(new THREE.BoxGeometry(anchoMz - 0.5, 0.4, fondoMz - 0.5), mat(0x173a2c));
+      const pasto = new THREE.Mesh(new THREE.BoxGeometry(anchoMz - 0.5, 0.4, fondoMz - 0.5), mat(0x245c3f));
       pasto.position.copy(b.position); pasto.position.y = 0.22; pasto.receiveShadow = true; escena.add(pasto);
       lotes.filter(k => k.manzana === mz).forEach(k => {
         const j = k.numero - 1, fila = j < cols ? 0 : 1, col = fila === 0 ? j : j - cols;
@@ -146,7 +148,9 @@ export default function Plano3D({ calc, condoId, onCasa, filtro = "todas", alFal
     const lado = Math.max(anchoT, fondoT);
     controles.minDistance = lado * 0.45; controles.maxDistance = lado * 2.2;
     controles.target.set(0, 0, 4);
-    const destino = new THREE.Vector3(lado * 0.15, lado * 0.95, lado * 1.12);
+    const vertical = W() / H() < 1;
+    const k = vertical ? 1.05 : 0.68;
+    const destino = new THREE.Vector3(lado * 0.12 * k, lado * 0.95 * k, lado * 1.05 * k);
     camara.position.copy(quieto ? destino : new THREE.Vector3(-lado * 0.9, lado * 1.9, lado * 1.9));
     camara.lookAt(controles.target);
 
@@ -240,7 +244,7 @@ export default function Plano3D({ calc, condoId, onCasa, filtro = "todas", alFal
     });
   }, [calc, filtro]);
 
-  const conDeuda = calc.casas.filter(k => k.condominio_id === condoId && k.meses > 0);
+  const conDeuda = calc.casas.filter(k => k.condominio_id === condoId && k.meses >= 2);
   return (
     <div className="plano3d" ref={caja}>
       <div className="etiquetas-3d" ref={etiquetas} aria-hidden="true">
