@@ -67,3 +67,4 @@
 .etq-3d.amarillo{color:#FFB547}.etq-3d.rojo{color:#FF5C7A}
 .ayuda-3d{position:absolute;left:12px;bottom:10px;font:400 11.5px var(--texto);color:var(--gris);background:rgba(4,11,26,.6);padding:4px 9px;border-radius:8px;pointer-events:none}
 @media (max-width:620px){.etq-3d{font-size:9.5px;padding:2px 5px}.ayuda-3d{font-size:10.5px}}
+.etq-3d.amen{color:var(--niebla);border-color:rgba(199,214,236,.25);font-weight:500;background:rgba(4,11,26,.6)}

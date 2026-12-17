@@ -25,7 +25,7 @@ export default function Plano3D({ calc, condoId, onCasa, filtro = "todas", alFal
     renderer.setSize(W(), H());
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.35;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
     el.appendChild(renderer.domElement);
 
     const escena = new THREE.Scene();
@@ -33,7 +33,7 @@ export default function Plano3D({ calc, condoId, onCasa, filtro = "todas", alFal
     const camara = new THREE.PerspectiveCamera(38, W() / H(), 1, 900);
 
     // Luz de atardecer
-    escena.add(new THREE.HemisphereLight(0xcfe4ff, 0x23324d, 2.2));
+    escena.add(new THREE.HemisphereLight(0xcfe4ff, 0x23324d, 1.8));
     escena.add(new THREE.AmbientLight(0x6f8fbf, 0.6));
     const sol = new THREE.DirectionalLight(0xfff1dc, 3.2);
     sol.position.set(-70, 120, 60); sol.castShadow = true;
@@ -91,7 +91,7 @@ export default function Plano3D({ calc, condoId, onCasa, filtro = "todas", alFal
       lotes.filter(k => k.manzana === mz).forEach(k => {
         const j = k.numero - 1, fila = j < cols ? 0 : 1, col = fila === 0 ? j : j - cols;
         const g = new THREE.Group();
-        const mCasa = mat(TONO[k.estado], { roughness: 0.7, transparent: true, emissive: TONO[k.estado], emissiveIntensity: 0.08 });
+        const mCasa = mat(TONO[k.estado], { roughness: 0.55, transparent: true, emissive: TONO[k.estado], emissiveIntensity: 0.08 });
         const mTecho = mat(new THREE.Color(TONO[k.estado]).multiplyScalar(0.72), { roughness: 0.6, transparent: true, emissive: TONO[k.estado], emissiveIntensity: 0.06 });
         const cuerpo = new THREE.Mesh(geoCuerpo, mCasa); cuerpo.position.y = 2.1 + 0.4; cuerpo.castShadow = true; cuerpo.receiveShadow = true;
         const techo = new THREE.Mesh(geoTecho, mTecho); techo.position.y = 4.2 + 0.4; techo.castShadow = true;
@@ -136,6 +136,7 @@ export default function Plano3D({ calc, condoId, onCasa, filtro = "todas", alFal
     });
     // Caseta y pluma de acceso
     const zc = fondoT / 2 + CALLE * 0.9;
+    amenPos.push(new THREE.Vector3(-5, 7, fondoT / 2 + CALLE * 0.9));
     const caseta = new THREE.Mesh(new THREE.BoxGeometry(5, 3.6, 4), mat(0x00d1c1, { emissive: 0x00d1c1, emissiveIntensity: 0.25 }));
     caseta.position.set(-5, 1.8, zc); caseta.castShadow = true; escena.add(caseta);
     const pluma = new THREE.Mesh(new THREE.BoxGeometry(12, 0.35, 0.35), mat(0xffffff, { emissive: 0xff5c7a, emissiveIntensity: 0.2 }));
@@ -175,7 +176,7 @@ export default function Plano3D({ calc, condoId, onCasa, filtro = "todas", alFal
     const ro = new ResizeObserver(ajusta); ro.observe(el);
 
     const reloj = new THREE.Clock();
-    estado.current = { ...estado.current, casas, camara, renderer, escena, reloj, filtro };
+    estado.current = { ...estado.current, casas, camara, renderer, escena, reloj, filtro, amenPos };
     const v = new THREE.Vector3();
     let raf;
     const ciclo = () => {
@@ -213,6 +214,13 @@ export default function Plano3D({ calc, condoId, onCasa, filtro = "todas", alFal
       if (lab) {
         const w = W(), h = H();
         [...lab.children].forEach(n => {
+          if (n.dataset.amen !== undefined) {
+            const q = amenPos[+n.dataset.amen]; if (!q) return;
+            v.copy(q).project(camara);
+            n.style.opacity = v.z > 1 ? 0 : 1;
+            n.style.transform = `translate(-50%,-100%) translate(${(v.x * 0.5 + 0.5) * w}px,${(-v.y * 0.5 + 0.5) * h}px)`;
+            return;
+          }
           const g = casas.find(x => x.userData.id === +n.dataset.id);
           if (!g) return;
           v.set(g.position.x, 12.5 + g.position.y, g.position.z).project(camara);
@@ -249,6 +257,7 @@ export default function Plano3D({ calc, condoId, onCasa, filtro = "todas", alFal
     <div className="plano3d" ref={caja}>
       <div className="etiquetas-3d" ref={etiquetas} aria-hidden="true">
         {conDeuda.map(k => <span key={k.id} data-id={k.id} className={"etq-3d " + k.estado}>{k.clave} · {corto(k.adeudo)}</span>)}
+        {[...(AMEN[condoId] || []), "Caseta"].map((n, i) => <span key={n} data-amen={i} className="etq-3d amen">{n}</span>)}
       </div>
       <p className="ayuda-3d">Arrastra para girar · pellizca o usa la rueda para acercar · toca una casa</p>
     </div>
