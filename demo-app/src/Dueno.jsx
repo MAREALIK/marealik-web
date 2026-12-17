@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import Ico from "./Iconos.jsx";
 const Mapa = lazy(() => import("./Mapa.jsx"));
+import FlotaPanel from "./FlotaPanel.jsx";
 import Asistente, { Pregunta } from "./Asistente.jsx";
 import { hora, pesos, num, fechaCorta, urlFoto, posicion } from "./datos.js";
 import { CHOFER } from "./sb.js";
@@ -85,6 +86,7 @@ function Inicio({ base, calc, cob, capturas, nuevas, ir }) {
       <div className="titulo-sec"><div><h1>Buen día</h1><p>{new Date().toLocaleDateString("es-MX", { timeZone: "America/Mexico_City", weekday: "long", day: "numeric", month: "long" })}</p></div>
         <button className="btn chico" onClick={() => ir("asistente")}><Ico n="asistente" style={{ width: 16, height: 16 }} />Pregúntale</button></div>
       <div className="resumen-ia cristal"><span className="ia-ico"><Ico n="asistente" /></span><Escribe texto={texto} /></div>
+      <FlotaPanel calc={calc} hoy={base.hoy} ir={ir} />
       <div className="kpis">
         <button className="kpi cristal vivo" onClick={() => ir("personal")}><p>Asistencia hoy</p><strong>{calc.presentes}<small> / {calc.total}</small></strong><span className="sub">{calc.faltas} faltas · {calc.retardos} retardos</span></button>
         <div className="kpi cristal"><p>Unidades en ruta</p><strong>{calc.enRuta}<small> / {calc.unidades.length}</small></strong><span className="sub">{calc.unidades.filter(u => u.estado === "en taller").length} en taller</span></div>
@@ -136,7 +138,7 @@ function Personal({ base, calc }) {
 }
 
 function Unidades({ calc }) {
-  const [sel, setSel] = useState(14);
+  const [sel, setSel] = useState(() => { try { const v = +sessionStorage.getItem("demo-u-sel"); sessionStorage.removeItem("demo-u-sel"); return v || 14; } catch (e) { return 14; } });
   const [, tic] = useState(0);
   useEffect(() => { const id = setInterval(() => tic(x => x + 1), 2000); return () => clearInterval(id); }, []);
   const u = calc.unidades.find(x => x.id === sel);

@@ -5,6 +5,7 @@ const PASOS = [
   { sel: null, t: "Bienvenido a la demo", d: "Esta es la app del dueño de Transportes del Valle, una empresa de ejemplo con 50 empleados y 14 unidades. Te muestro lo importante en 30 segundos." },
   { sel: ".rol", t: "Tres puntos de vista", d: "Dueño ve todo. Oficina registra gastos y cobranza. Chofer captura desde su celular con fotos." },
   { sel: ".resumen-ia", t: "Tu empresa en un párrafo", d: "Cada mañana el asistente te resume cómo va: asistencia, unidades, dinero y lo que necesita tu atención." },
+  { sel: ".flota", t: "Tu flotilla en vivo", d: "Cada camión en el mapa de México con su color: verde a tiempo, amarillo con retraso, rojo detenido. Tócalo y ves a dónde va, qué lleva y a qué hora llega." },
   { sel: ".vida-real", t: "Pruébalo en la vida real", d: "Escanea el código con tu celular, registra una entrada como chofer y mira cómo aparece aquí al instante." },
   { sel: ".flotante", t: "Pregúntale lo que quieras", d: "En cada sección hay un asistente. Contesta con los datos de la empresa y te dice de dónde salió cada cifra." },
   { sel: ".quiero-btn", t: "¿Te gustó?", d: "Desde aquí pides un sistema así para tu empresa. Te armamos una muestra con tus datos en 72 horas." }
