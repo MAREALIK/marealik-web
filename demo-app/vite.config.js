@@ -7,6 +7,6 @@ export default defineConfig({
   plugins: [react()],
   build: {
     outDir: "../public/demo", emptyOutDir: true, chunkSizeWarningLimit: 1200,
-    rollupOptions: { input: { transporte: resolve(__dirname, "index.html"), restaurante: resolve(__dirname, "restaurante/index.html") } }
+    rollupOptions: { input: { transporte: resolve(__dirname, "index.html"), restaurante: resolve(__dirname, "restaurante/index.html"), condominios: resolve(__dirname, "condominios/index.html") } }
   }
 });
