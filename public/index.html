@@ -83,6 +83,8 @@ p{margin:0}
 .menu nav{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 clamp(20px,8vw,120px)}
 .menu nav a{font-family:var(--display);font-size:clamp(30px,5.2vw,60px);font-weight:500;letter-spacing:-0.03em;color:var(--blanco);text-decoration:none;line-height:1.15;width:fit-content;transform:translateY(16px);opacity:0;transition:transform .5s var(--curva),opacity .5s,color .2s}
 .menu nav a:hover{color:var(--turquesa)}
+.menu nav a.destacado{color:var(--turquesa)}
+.menu nav a.destacado::after{content:" →"}
 .menu.abierto nav a{transform:none;opacity:1}
 .menu.abierto nav a:nth-child(2){transition-delay:.04s}.menu.abierto nav a:nth-child(3){transition-delay:.08s}.menu.abierto nav a:nth-child(4){transition-delay:.12s}.menu.abierto nav a:nth-child(5){transition-delay:.16s}.menu.abierto nav a:nth-child(6){transition-delay:.2s}.menu.abierto nav a:nth-child(7){transition-delay:.24s}.menu.abierto nav a:nth-child(8){transition-delay:.28s}
 .menu .pie-menu{padding:28px clamp(20px,8vw,120px) 40px;display:flex;flex-wrap:wrap;gap:20px 40px;font-size:15px;color:var(--gris)}
@@ -643,6 +645,7 @@ body.menu-abierto .wa-flotante{opacity:0;pointer-events:none}
     <button class="cerrar" id="cerrar-menu" type="button" aria-label="Cerrar menú"></button>
   </div>
   <nav aria-label="Principal">
+    <a href="#demo" class="destacado">Prueba una demo en vivo</a>
     <a href="#a-la-medida">A la medida</a>
     <a href="#que-resuelve">Qué resuelve</a>
     <a href="#giros">Tu giro</a>
@@ -670,6 +673,7 @@ body.menu-abierto .wa-flotante{opacity:0;pointer-events:none}
       <p class="pregunta" aria-hidden="true"><span id="escribe">~&gt; ¿Quién llegó hoy?</span><span class="cursor"></span></p>
       <div class="acciones">
         <button class="boton ver-video" type="button" id="ver-video"><span class="play" aria-hidden="true"></span>Ver video</button>
+        <a class="boton boton-lleno" href="#demo" data-demo="portada">Pruébalo tú mismo</a>
         <span class="nota">Cifras de ejemplo</span>
       </div>
     </div>
