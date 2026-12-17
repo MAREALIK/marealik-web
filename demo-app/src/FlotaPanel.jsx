@@ -12,7 +12,8 @@ class Respaldo extends Component {
 }
 const soporta3D = (() => { try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; } })();
 const FILTROS = ["ok", "retraso", "detenida", "taller", "patio", "entregado"];
-const DIA = 20000; // repetir el día en 20 s
+const DIA = 20000;
+const dia = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City" }).format(new Date(t)); // repetir el día en 20 s
 
 export default function FlotaPanel({ calc, hoy, ir }) {
   const [modo, setModo] = useState(() => { try { return localStorage.getItem("demo-t-vista") || (soporta3D ? "3d" : "plano"); } catch (e) { return "3d"; } });
@@ -91,7 +92,7 @@ function Ficha({ u, T, replay, alCerrar, ir }) {
           <div><p>Avance</p><strong>{Math.round(e.f * 100)}%</strong></div>
           <div><p>Va por</p><strong>{d.km < 25 ? d.cerca : `cerca de ${d.cerca}`}</strong></div>
           <div><p>Salió</p><strong className="mono">{hora(u.salida)}</strong></div>
-          <div><p>{e.regreso ? "Entregó" : "Llega"}</p><strong className="mono">{e.llegada ? hora(new Date(e.llegada).toISOString()) : "sin estimado"}</strong></div>
+          <div><p>{e.regreso ? "Entregó" : "Llega"}</p><strong className="mono">{e.llegada ? (dia(e.llegada) !== dia(T) ? "mañana " : "") + hora(new Date(e.llegada).toISOString()) : "sin estimado"}</strong></div>
         </div>
       </>}
       {e.sem === "entregado" && <p className="ruta-f">{u.ruta}</p>}
