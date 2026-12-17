@@ -39,7 +39,7 @@ export default function MapaPanel({ base, calc }) {
         {abierto ? <button className="volver" onClick={() => { setAbierto(null); setMesa(null); }}>← Todas las sucursales</button> : <h2>Tus sucursales ahora</h2>}
         <div className="vista-tabs" role="group" aria-label="Vista">{soporta3D && <button aria-pressed={modo === "3d"} onClick={() => cambia("3d")}>3D</button>}<button aria-pressed={modo === "plano"} onClick={() => cambia("plano")}>Plano</button></div>
       </div>
-      {mom.muestra && <p className="nota-muestra">El restaurante está cerrado ahorita: te mostramos cómo se veía hoy a las 2:30 p.m., en hora pico.</p>}
+      {mom.muestra && <p className="nota-muestra">El restaurante está cerrado ahorita: te mostramos cómo se veía hoy a las 3:00 p.m., en hora pico.</p>}
       {abierto && d && <>
         <div className="kpis-local">
           <div><p>Sucursal</p><strong>{s.nombre}</strong></div>
@@ -58,7 +58,7 @@ export default function MapaPanel({ base, calc }) {
           ? <Respaldo alFallar={() => cambia("plano")}><Suspense fallback={<div className="local3d cargando-3d">~&gt; armando el mapa…</div>}><Local3D datos={datos} abierto={abierto} alAbrir={abrir} mesaSel={mesa} alMesa={(n) => setMesa(x => x === n ? null : n)} filtro={filtro} alFallar={() => cambia("plano")} /></Suspense></Respaldo>
           : <Plano datos={datos} abierto={abierto} abrir={abrir} mesa={mesa} setMesa={setMesa} filtro={filtro} />}
         {aviso && <p className="aviso-3d">{aviso}</p>}
-        {modo === "3d" && !mom.muestra && <button className={"repetir" + (pico ? " activo" : "")} onClick={() => setPico(x => !x)}>{pico ? "■ Hora pico 2:30 p.m. · volver a ahora" : "▶ Ver la hora pico"}</button>}
+        {modo === "3d" && !mom.muestra && <button className={"repetir" + (pico ? " activo" : "")} onClick={() => setPico(x => !x)}>{pico ? "■ Hora pico 3:00 p.m. · volver a ahora" : "▶ Ver la hora pico"}</button>}
         {m && <FichaMesa m={m} calc={calc} alCerrar={() => setMesa(null)} />}
       </div>
       {!abierto && <div className="comparativo">
