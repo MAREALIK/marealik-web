@@ -20,7 +20,8 @@ export const COLOR_MESA = {
 export function momento(hoy, pico = false) {
   if (pico) return { T: new Date(hoy + "T15:00:00-06:00").getTime(), muestra: false, pico: true };
   const m = minutosMX(Date.now());
-  if (m >= 11 * 60 && m < 23 * 60) return { T: Date.now(), muestra: false };
+  if (m >= 13 * 60 && m < 23 * 60) return { T: Date.now(), muestra: false };
+  if (m >= 11 * 60 && m < 13 * 60) return { T: new Date(hoy + "T15:00:00-06:00").getTime(), muestra: true, temprano: true };
   return { T: new Date(hoy + "T15:00:00-06:00").getTime(), muestra: true };
 }
 

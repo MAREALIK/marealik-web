@@ -39,7 +39,7 @@ export default function MapaPanel({ base, calc }) {
         {abierto ? <button className="volver" onClick={() => { setAbierto(null); setMesa(null); }}>← Todas las sucursales</button> : <h2>Tus sucursales ahora</h2>}
         <div className="vista-tabs" role="group" aria-label="Vista">{soporta3D && <button aria-pressed={modo === "3d"} onClick={() => cambia("3d")}>3D</button>}<button aria-pressed={modo === "plano"} onClick={() => cambia("plano")}>Plano</button></div>
       </div>
-      {mom.muestra && <p className="nota-muestra">El restaurante está cerrado ahorita: te mostramos cómo se veía hoy a las 3:00 p.m., en hora pico.</p>}
+      {mom.muestra && <p className="nota-muestra">{mom.temprano ? "Todavía es temprano y casi no hay mesas ocupadas: te mostramos cómo se ve a las 3:00 p.m., en hora pico." : "El restaurante está cerrado ahorita: te mostramos cómo se veía hoy a las 3:00 p.m., en hora pico."}</p>}
       {abierto && d && <>
         <div className="kpis-local">
           <div><p>Sucursal</p><strong>{s.nombre}</strong></div>
