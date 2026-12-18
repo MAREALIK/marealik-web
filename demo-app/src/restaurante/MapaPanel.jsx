@@ -55,7 +55,7 @@ export default function MapaPanel({ base, calc }) {
       </>}
       <div className="flota-caja">
         {modo === "3d" && soporta3D
-          ? <Respaldo alFallar={() => cambia("plano")}><Suspense fallback={<div className="local3d cargando-3d">~&gt; armando el mapa…</div>}><Local3D datos={datos} abierto={abierto} alAbrir={abrir} mesaSel={mesa} alMesa={(n) => setMesa(x => x === n ? null : n)} filtro={filtro} alFallar={() => cambia("plano")} /></Suspense></Respaldo>
+          ? <Respaldo alFallar={() => cambia("plano")}><Suspense fallback={<div className="local3d cargando-3d">~&gt; armando el mapa…</div>}><Local3D datos={datos} abierto={abierto} alAbrir={abrir} alSalir={() => { setAbierto(null); setMesa(null); setFiltro("todas"); }} mesaSel={mesa} alMesa={(n) => setMesa(x => x === n ? null : n)} filtro={filtro} alFallar={() => cambia("plano")} /></Suspense></Respaldo>
           : <Plano datos={datos} abierto={abierto} abrir={abrir} mesa={mesa} setMesa={setMesa} filtro={filtro} />}
         {aviso && <p className="aviso-3d">{aviso}</p>}
         {modo === "3d" && !mom.muestra && <button className={"repetir" + (pico ? " activo" : "")} onClick={() => setPico(x => !x)}>{pico ? "■ Hora pico 3:00 p.m. · volver a ahora" : "▶ Ver la hora pico"}</button>}

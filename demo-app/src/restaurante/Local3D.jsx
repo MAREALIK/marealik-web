@@ -31,9 +31,9 @@ function circulo() {
 }
 const azar = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 
-export default function Local3D({ datos, abierto, alAbrir, mesaSel, alMesa, filtro = "todas", alFallar }) {
+export default function Local3D({ datos, abierto, alAbrir, alSalir, mesaSel, alMesa, filtro = "todas", alFallar }) {
   const caja = useRef(null), etiquetas = useRef(null);
-  const props = useRef({}); props.current = { datos, abierto, alAbrir, mesaSel, alMesa, filtro };
+  const props = useRef({}); props.current = { datos, abierto, alAbrir, alSalir, mesaSel, alMesa, filtro };
 
   useEffect(() => {
     const el = caja.current;
@@ -164,8 +164,8 @@ export default function Local3D({ datos, abierto, alAbrir, mesaSel, alMesa, filt
     controles.enableDamping = true; controles.dampingFactor = 0.08; controles.screenSpacePanning = false;
     const vistaCiudad = () => { const a = W() / H(); const d = a < 1 ? 230 : 150; return { t: new THREE.Vector3(-3, 0, 4), p: new THREE.Vector3(-3, 0, 4).add(new THREE.Vector3(0.1, 0.78, 0.62).normalize().multiplyScalar(d)) }; };
     const vistaLocal = () => { const a = W() / H(); const d = a < 1 ? 66 : 44; return { t: new THREE.Vector3(0, 0, 1), p: new THREE.Vector3(0, 0, 1).add(new THREE.Vector3(0.05, 0.92, 0.62).normalize().multiplyScalar(d)) }; };
-    const limites = (esLocal) => { controles.minDistance = esLocal ? 14 : 30; controles.maxDistance = esLocal ? 110 : 380; controles.maxPolarAngle = esLocal ? 1.2 : 1.15; controles.minPolarAngle = 0.12; };
-    let ultimo = 1, escena = ciudad, enLocal = false, vuelo = null, fundido = null, abiertoPrevio = null, tLocal = 0;
+    const limites = (esLocal) => { controles.minDistance = esLocal ? 14 : 30; controles.maxDistance = esLocal ? 135 : 380; controles.maxPolarAngle = esLocal ? 1.2 : 1.15; controles.minPolarAngle = 0.12; };
+    let salida = false, ultimo = 1, escena = ciudad, enLocal = false, vuelo = null, fundido = null, abiertoPrevio = null, tLocal = 0;
     const reloj = new THREE.Clock();
     const volar = (aT, aP, dur = 1.1) => { vuelo = { t0: reloj.getElapsedTime(), dP: camara.position.clone(), dT: controles.target.clone(), aP: aP.clone(), aT: aT.clone(), dur: quieto ? 0.01 : dur }; };
     let v0 = vistaCiudad();
@@ -217,6 +217,9 @@ export default function Local3D({ datos, abierto, alAbrir, mesaSel, alMesa, filt
         camara.position.lerpVectors(vuelo.dP, vuelo.aP, e); controles.target.lerpVectors(vuelo.dT, vuelo.aT, e); if (a >= 1) vuelo = null;
       }
       controles.update();
+      // alejarse del local (rueda o pellizco) regresa al mapa de sucursales
+      if (enLocal && !vuelo && !fundido && t - tLocal > 2 && camara.position.distanceTo(controles.target) > 105 && !salida) { salida = true; P.alSalir?.(); }
+      if (!enLocal) salida = false;
 
       if (!enLocal) {
         pines.forEach(p => {
@@ -300,7 +303,8 @@ export default function Local3D({ datos, abierto, alAbrir, mesaSel, alMesa, filt
           return <span key={i} data-t="m" data-id={i + 1} data-fija={fija} className={"etq-3d etq-mesa " + (m?.estado || "libre")}>M{i + 1}{m && m.estado !== "libre" ? (m.estado === "cuenta" ? " · cuenta" : m.estado === "espera" ? ` · ${Math.round(m.edad)} min` : "") : ""}</span>; })}
         <span data-t="k" className="etq-3d etq-cocina">Cocina · {d?.enCocina || 0} preparando · {d?.listas || 0} lista{d?.listas === 1 ? "" : "s"}</span>
       </div>
-      <p className="ayuda-3d">{abierto ? "Arrastra para girar · toca una mesa" : "Arrastra para girar · toca una sucursal para entrar"}</p>
+      {abierto && <button className="ver-todo" onClick={() => alSalir?.()}>← Todas las sucursales</button>}
+      <p className="ayuda-3d">{abierto ? "Arrastra para girar · toca una mesa · aleja para salir" : "Arrastra para girar · toca una sucursal para entrar"}</p>
     </div>
   );
 }

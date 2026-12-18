@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { posicion } from "./datos.js";
+import { estadoUnidad, dondeVa } from "./flota.js";
+
+/* Misma posición que el mapa 3D: en taller o patio se queda en su base, si no, sobre su ruta */
+const donde = (u) => {
+  const e = estadoUnidad(u), pts = u.puntos || [];
+  if (!pts.length) return { p: [19.0414, -98.2063], e };
+  if (e.sem === "taller" || e.sem === "patio") return { p: pts[0], e };
+  if (e.sem === "entregado") return { p: pts[pts.length - 1], e };
+  const d = dondeVa(u, e.f); return { p: [d.lat, d.lng], e };
+};
 
 const ESTILO = "https://tiles.openfreemap.org/styles/dark";
 
@@ -31,7 +40,7 @@ export default function Mapa({ unidades, sel, alElegir }) {
   const pinta = () => {
     const m = mapa.current; if (!m) return;
     datos.current.forEach(u => {
-      const { p } = posicion(u);
+      const { p, e } = donde(u);
       let mk = marcas.current[u.id];
       if (!mk) {
         const el = document.createElement("button");
@@ -41,7 +50,10 @@ export default function Mapa({ unidades, sel, alElegir }) {
         marcas.current[u.id] = mk;
       }
       const el = mk.getElement();
-      el.className = "marcador" + (u.estado === "en taller" ? " taller" : u.estado === "en patio" ? " patio" : "") + (u.id === 14 ? " mia" : "");
+      // classList, no className: maplibre necesita sus propias clases para fijar el marcador en su coordenada
+      el.classList.add("marcador");
+      ["taller", "patio", "retraso", "detenida", "entregado"].forEach(k => el.classList.toggle(k, e.sem === k));
+      el.classList.toggle("mia", u.id === 14);
       el.textContent = String(u.id).padStart(2, "0");
       mk.setLngLat([p[1], p[0]]);
     });
@@ -54,7 +66,7 @@ export default function Mapa({ unidades, sel, alElegir }) {
       const src = m.getSource("ruta"); if (!src || !u) return;
       const pts = (u.puntos || []).map(([a, b]) => [b, a]);
       src.setData({ type: "FeatureCollection", features: pts.length > 1 ? [{ type: "Feature", geometry: { type: "LineString", coordinates: pts } }] : [] });
-      const { p } = posicion(u);
+      const { p } = donde(u);
       m.easeTo({ center: [p[1], p[0]], zoom: pts.length > 1 ? 7 : 11, duration: 900 });
     };
     if (m.isStyleLoaded()) pon(); else m.once("load", pon);

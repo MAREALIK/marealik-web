@@ -177,7 +177,9 @@ button.kpi:hover{border-color:rgba(0,209,193,.5)}
 .mapa{height:min(56vh,520px);border-radius:16px;overflow:hidden;position:relative;background:#06142C;border:1px solid var(--linea)}
 .mapa .maplibregl-ctrl-attrib{font-size:10px}
 .marcador{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--marino);border:2px solid var(--turquesa);color:var(--blanco);font:600 11px var(--mono);box-shadow:0 0 0 4px rgba(0,209,193,.18),0 0 18px rgba(0,209,193,.6);cursor:pointer}
-.marcador.taller{border-color:var(--ambar);box-shadow:0 0 0 4px rgba(255,181,71,.18)}
+.marcador.taller{border-color:#B48CFF;box-shadow:0 0 0 4px rgba(180,140,255,.18)}
+.marcador.retraso{border-color:var(--ambar);box-shadow:0 0 0 4px rgba(255,181,71,.2)}
+.marcador.detenida{border-color:var(--rojo);box-shadow:0 0 0 4px rgba(255,92,122,.25),0 0 18px rgba(255,92,122,.7)}
 .marcador.patio{border-color:var(--gris);box-shadow:none}
 .marcador.mia{border-color:var(--cielo);background:#0E3A73;box-shadow:0 0 0 5px rgba(110,193,255,.25),0 0 24px rgba(110,193,255,.8)}
 .lista-u{display:grid;gap:8px}
