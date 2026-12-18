@@ -21,6 +21,7 @@ const esEquipo = (() => {
 })();
 const codigoUnir = (() => { try { return new URLSearchParams(location.search).get("unir"); } catch (e) { return null; } })();
 
+const CORTO = { admin: "Admin", mantenimiento: "Mant." };
 const ROLES = [["admin", "Administración", "dueno"], ["residente", "Residente", "inicio"], ["caseta", "Caseta", "check"], ["mantenimiento", "Mantenimiento", "merma"]];
 
 const PASOS_TOUR = [
@@ -179,13 +180,16 @@ function Selector({ rol, cambia }) {
   const ref = useRef(null);
   const [pista, setPista] = useState({ left: 4, width: 0 });
   useEffect(() => {
-    const b = ref.current?.querySelector(`[data-r="${rol}"]`);
-    if (b) setPista({ left: b.offsetLeft, width: b.offsetWidth });
+    // se vuelve a medir cuando cargan las fuentes o cambia el tamaño, para que la pastilla no se desfase
+    const mide = () => { const b = ref.current?.querySelector(`[data-r="${rol}"]`); if (b) setPista({ left: b.offsetLeft, width: b.offsetWidth }); };
+    mide(); document.fonts?.ready.then(mide);
+    const ro = new ResizeObserver(mide); if (ref.current) ro.observe(ref.current);
+    return () => ro.disconnect();
   }, [rol]);
   return (
     <div className="rol" ref={ref} role="group" aria-label="Ver como">
       <span className="pista" style={pista} />
-      {ROLES.map(([r, t, i]) => <button key={r} data-r={r} aria-pressed={rol === r} onClick={() => cambia(r)}><Ico n={i} className="ico" style={{ width: 16, height: 16 }} />{t}</button>)}
+      {ROLES.map(([r, t, i]) => <button key={r} data-r={r} aria-pressed={rol === r} onClick={() => cambia(r)}><Ico n={i} className="ico" style={{ width: 16, height: 16 }} /><span className="largo">{t}</span><span className="corto">{CORTO[r] || t}</span></button>)}
     </div>
   );
 }

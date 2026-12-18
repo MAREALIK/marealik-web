@@ -194,8 +194,11 @@ function Selector({ rol, cambia }) {
   const ref = useRef(null);
   const [pista, setPista] = useState({ left: 4, width: 0 });
   useEffect(() => {
-    const b = ref.current?.querySelector(`[data-r="${rol}"]`);
-    if (b) setPista({ left: b.offsetLeft, width: b.offsetWidth });
+    // se vuelve a medir cuando cargan las fuentes o cambia el tamaño, para que la pastilla no se desfase
+    const mide = () => { const b = ref.current?.querySelector(`[data-r="${rol}"]`); if (b) setPista({ left: b.offsetLeft, width: b.offsetWidth }); };
+    mide(); document.fonts?.ready.then(mide);
+    const ro = new ResizeObserver(mide); if (ref.current) ro.observe(ref.current);
+    return () => ro.disconnect();
   }, [rol]);
   return (
     <div className="rol" ref={ref} role="group" aria-label="Ver como">

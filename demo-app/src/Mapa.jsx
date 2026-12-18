@@ -26,6 +26,8 @@ export default function Mapa({ unidades, sel, alElegir }) {
     } catch (e) { setFalla(true); return; }
     mapa.current = m;
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    // el estilo del mapa pide íconos que no trae: se ponen vacíos para no llenar la consola de avisos
+    m.on("styleimagemissing", (e) => { if (!m.hasImage(e.id)) m.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) }); });
     m.on("error", (e) => { if (!m.isStyleLoaded() && String(e?.error?.message || "").match(/style|fetch|load/i)) setFalla(true); });
     m.on("load", () => {
       m.addSource("ruta", { type: "geojson", data: { type: "FeatureCollection", features: [] } });

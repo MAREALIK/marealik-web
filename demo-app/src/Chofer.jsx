@@ -43,7 +43,7 @@ export default function Chofer({ calc, alCapturar, irDueno }) {
   return (
     <main className="chofer">
       <div className="col">
-        <div className="perfil cristal"><span className="avatar">LH</span><div><strong>Luis Herrera</strong><p>Chofer · Unidad 14 · Kenworth T680</p></div></div>
+        <div className="perfil cristal"><span className="avatar">LH</span><div><strong>Luis Herrera</strong><p>Chofer · Unidad 14 · International LT</p></div></div>
         <p className="prompt mono" style={{ fontSize: 13, color: "var(--gris)" }}>{sig ? "lo siguiente: " + PASOS.find(p => p.tipo === sig).t.toLowerCase() : "jornada completa"}</p>
         <div className="pasos-chofer">
           {PASOS.map(p => {
