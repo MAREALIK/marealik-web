@@ -35,18 +35,19 @@ export function mesasDe(base, calc, sucId, T) {
   const ventas = [
     ...base.ventasBase.filter(v => v.sucursal_id === sucId).map(v => ({ ...v, items: junta(v.items), ejemplo: true })),
     ...calc.evHoy.filter(e => e.tipo === "venta" && e.sucursal_id === sucId).map(e => ({ id: e.id, sucursal_id: sucId, hora: e.creado, mesa: e.datos.mesa, mesero: e.datos.mesero, items: e.datos.items, total: e.datos.total, propia: true }))
-  ].filter(v => { const h = new Date(v.hora).getTime(); return h <= T && T - h < (v.propia ? 90 : 52) * 60000; })
+  ].filter(v => { const h = new Date(v.hora).getTime(), ref = v.propia ? Date.now() : T; return h <= ref && ref - h < (v.propia ? 90 : 52) * 60000; })
     .sort((a, b) => new Date(a.hora) - new Date(b.hora));
 
   const mesas = Array.from({ length: MESAS }, (_, i) => ({ n: i + 1, estado: "libre" }));
   ventas.forEach(v => {
-    const edad = (T - new Date(v.hora).getTime()) / 60000;
+    // los pedidos que toma el visitante siempre van con la hora real, para que se vean al instante
+    const ahora = v.propia ? Date.now() : T, edad = (ahora - new Date(v.hora).getTime()) / 60000;
     const m = mesas[(v.mesa - 1) % MESAS];
     const personas = Math.max(2, Math.min(6, v.items.reduce((s, x) => s + x.c, 0)));
     let estado, detalle, cocina = null;
     if (v.propia) {
       const h = etapas[v.id] || [], ult = h[h.length - 1]?.datos.estado || "nueva";
-      if (ult === "entregada") { const t = (T - new Date(h[h.length - 1].creado).getTime()) / 60000; if (t > 50) return; estado = "ocupada"; detalle = `Comiendo · servida hace ${Math.round(t)} min`; }
+      if (ult === "entregada") { const t = (ahora - new Date(h[h.length - 1].creado).getTime()) / 60000; if (t > 50) return; estado = "ocupada"; detalle = `Comiendo · servida hace ${Math.round(t)} min`; }
       else if (ult === "lista") { estado = "ocupada"; detalle = "Lista en cocina · por servir"; cocina = "lista"; }
       else { estado = edad > 15 ? "espera" : "ocupada"; detalle = `En cocina · pidió hace ${Math.round(edad)} min`; cocina = ult === "preparando" ? "preparando" : "nueva"; }
     } else {
